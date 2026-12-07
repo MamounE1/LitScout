@@ -30,7 +30,7 @@ export default function BookRail({ title, viewAllTo, load, loadKey, ranked }: Bo
         </div>
       ) : (
         <BookGrid
-          books={data?.slice(0, 6) ?? []}
+          books={data?.slice(0, 12) ?? []}
           loadingCount={loading || !inView ? 6 : 0}
           ranked={ranked}
           compact

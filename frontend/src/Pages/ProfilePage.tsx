@@ -6,6 +6,7 @@ import {
   type Activity,
 } from '../store/library';
 import BookCover from '../Components/ui/BookCover';
+import { InstallPanel } from '../Components/Install/Install';
 import Modal from '../Components/ui/Modal';
 import { useToast } from '../context/ToastContext';
 import { useDocumentTitle } from '../hooks';
@@ -271,6 +272,8 @@ export default function ProfilePage() {
               />
             </div>
           </section>
+
+          <InstallPanel />
         </div>
       </div>
 

@@ -152,14 +152,67 @@
   color: var(--accent-text);
 }
 
-@media (max-width: 560px) {
+/* Phones: a compact hero so the first books are visible without scrolling. */
+@media (max-width: 620px) {
   .heroInner {
-    padding: 2.25rem 1rem 2rem;
+    padding: 1.4rem max(1rem, env(safe-area-inset-right)) 1.25rem max(1rem, env(safe-area-inset-left));
+  }
+
+  .heroTitle {
+    font-size: 1.6rem;
+  }
+
+  .heroSubtitle {
+    font-size: 0.92rem;
+    margin-top: 0.3rem;
+  }
+
+  .heroSearch {
+    margin-top: 1rem;
+    padding: 0.3rem;
   }
 
   .heroSearch .btn {
     padding: 0 1rem;
   }
+
+  /* Suggestions become one swipeable row of pills. */
+  .heroSuggestions {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.85rem calc(-1 * max(1rem, env(safe-area-inset-right))) 0 calc(-1 * max(1rem, env(safe-area-inset-left)));
+    padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .heroSuggestions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .heroSuggestions span {
+    flex-shrink: 0;
+  }
+
+  .heroSuggestions a {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    white-space: nowrap;
+  }
+
+  .homePage {
+    padding-top: 1.25rem;
+  }
+}
+
+@media (max-width: 560px) {
 
   .genreGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

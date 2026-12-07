@@ -38,7 +38,8 @@ Try the live app: [LitScout Live Demo](https://litscout.netlify.app/)
 
 ### Polish
 - Light and dark themes. The app follows your system setting until you choose one.
-- Responsive layout with a bottom tab bar on phones.
+- **Installable app:** add LitScout to your home screen (Install button on Home and Profile; on iPhone, Share → Add to Home Screen). It opens full screen, and pages you have visited load offline.
+- Built for phones: bottom tab bar, bottom-sheet menus and filters, swipeable rows, 44px touch targets, no zoom-on-focus, and safe-area support for notched screens.
 - Loading placeholders, empty and error states with retry buttons, keyboard-accessible menus and dialogs, and support for reduced-motion settings.
 
 ---

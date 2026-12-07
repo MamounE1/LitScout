@@ -83,12 +83,71 @@ function isValidState(value: unknown): value is LibraryState {
   return Boolean(v && v.version === 1 && v.books && v.entries && Array.isArray(v.favorites) && Array.isArray(v.lists));
 }
 
+const STATUS_IDS = new Set<string>(['reading', 'planning', 'completed', 'paused', 'dropped']);
+const num = (v: unknown, fallback = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+const str = (v: unknown) => (typeof v === 'string' ? v : '');
+const strs = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+/**
+ * Fill in anything missing from saved or imported data (older versions, hand-edited backups),
+ * so one malformed record can never crash a page.
+ */
+function normalize(raw: LibraryState): LibraryState {
+  const base = emptyState();
+  const books: Record<string, Book> = {};
+  for (const [id, b] of Object.entries(raw.books ?? {})) {
+    if (!b || typeof b !== 'object') continue;
+    books[id] = { ...b, id, title: str(b.title) || 'Untitled', authors: strs(b.authors), authorKeys: strs(b.authorKeys) };
+  }
+  const entries: Record<string, LibraryEntry> = {};
+  for (const [id, e] of Object.entries(raw.entries ?? {})) {
+    if (!e || typeof e !== 'object' || !books[id]) continue;
+    entries[id] = {
+      bookId: id,
+      status: STATUS_IDS.has(e.status) ? e.status : 'planning',
+      score: Math.min(10, Math.max(0, num(e.score))),
+      progress: num(e.progress),
+      totalPages: num(e.totalPages),
+      startedAt: str(e.startedAt),
+      finishedAt: str(e.finishedAt),
+      rereads: num(e.rereads),
+      notes: str(e.notes),
+      addedAt: num(e.addedAt, Date.now()),
+      updatedAt: num(e.updatedAt, Date.now()),
+    };
+  }
+  const lists: CustomList[] = (Array.isArray(raw.lists) ? raw.lists : [])
+    .filter((l) => l && typeof l.id === 'string')
+    .map((l) => ({
+      id: l.id,
+      name: str(l.name) || 'Untitled list',
+      description: str(l.description),
+      bookIds: strs(l.bookIds).filter((id) => books[id]),
+      createdAt: num(l.createdAt, Date.now()),
+      updatedAt: num(l.updatedAt, Date.now()),
+    }));
+  const activity: Activity[] = (Array.isArray(raw.activity) ? raw.activity : [])
+    .filter((a) => a && typeof a.text === 'string' && typeof a.at === 'number');
+  return {
+    version: 1,
+    books,
+    entries,
+    favorites: strs(raw.favorites).filter((id) => books[id]),
+    lists,
+    activity,
+    profile: {
+      name: str(raw.profile?.name) || base.profile.name,
+      yearlyGoal: num(raw.profile?.yearlyGoal, base.profile.yearlyGoal),
+    },
+  };
+}
+
 function load(): LibraryState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (isValidState(parsed)) return { ...emptyState(), ...parsed, profile: { ...emptyState().profile, ...parsed.profile } };
+      if (isValidState(parsed)) return normalize(parsed);
     }
   } catch (err) {
     console.error('Could not read saved library, starting fresh:', err);
@@ -323,9 +382,7 @@ export function exportLibrary(): string {
 export function importLibrary(json: string) {
   const parsed = JSON.parse(json);
   if (!isValidState(parsed)) throw new Error('This file is not a LitScout library export.');
-  const { app: _app, exportedAt: _at, ...rest } = parsed as LibraryState & { app?: string; exportedAt?: string };
-  void _app; void _at;
-  commit({ ...emptyState(), ...rest, profile: { ...emptyState().profile, ...rest.profile } });
+  commit(normalize(parsed));
 }
 
 export function clearLibrary() {

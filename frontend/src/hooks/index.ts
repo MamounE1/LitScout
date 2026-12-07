@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DependencyList, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type DependencyList, type RefObject } from 'react';
 import { isAbort } from '../api/openLibrary';
 
 export interface AsyncState<T> {
@@ -92,3 +92,19 @@ export function useDebounced<T>(value: T, delay = 300): T {
   }, [value, delay]);
   return debounced;
 }
+
+/** Live result of a CSS media query, e.g. useMediaQuery('(max-width: 620px)'). */
+export function useMediaQuery(query: string): boolean {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const mql = window.matchMedia(query);
+      mql.addEventListener('change', onChange);
+      return () => mql.removeEventListener('change', onChange);
+    },
+    [query],
+  );
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
+}
+
+/** Phone-sized layout: menus become bottom sheets, filters move into a sheet, etc. */
+export const PHONE_QUERY = '(max-width: 620px)';

@@ -5,6 +5,7 @@
   background: var(--header-bg);
   backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top);
 }
 
 .headerInner {
@@ -159,7 +160,7 @@
     z-index: 200;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    padding-bottom: env(safe-area-inset-bottom);
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     background: var(--header-bg);
     backdrop-filter: saturate(1.4) blur(12px);
     border-top: 1px solid var(--border);
@@ -169,8 +170,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    padding: 0.5rem 0 0.45rem;
+    justify-content: center;
+    gap: 3px;
+    min-height: 56px;
+    padding: 0.4rem 0 0.35rem;
     font-size: 0.68rem;
     font-weight: 600;
     color: var(--text-3);
@@ -180,15 +183,44 @@
     color: var(--accent-text);
   }
 
+  /* Material-style pill behind the active icon: a clearer "you are here" than color alone. */
+  .mobileNavLink svg {
+    box-sizing: content-box;
+    padding: 3px 16px;
+    border-radius: 999px;
+    transition: background-color 0.2s ease;
+  }
+
+  .mobileNavLink.active svg {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  .mobileNavLink:active svg {
+    background: var(--surface-2);
+  }
+
   .appFooter {
     padding-bottom: 5rem !important;
   }
 }
 
 @media (max-width: 620px) {
+  .siteHeader {
+    transition: transform 0.25s ease;
+  }
+
+  .siteHeader.headerHidden {
+    transform: translateY(-100%);
+  }
+
   .headerInner {
-    gap: 0.75rem;
-    padding: 0 1rem;
+    gap: 0.6rem;
+    height: 56px;
+    padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
+  }
+
+  .headerSearch input {
+    height: 40px;
   }
 
   .headerLogo img {

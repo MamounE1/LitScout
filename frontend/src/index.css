@@ -303,6 +303,12 @@ p {
   color: var(--bg);
 }
 
+/* Icons keep their size when a button has to shrink. */
+.btn svg,
+.iconBtn svg {
+  flex-shrink: 0;
+}
+
 .btnSm {
   height: 30px;
   padding: 0 0.7rem;
@@ -578,4 +584,158 @@ button.chip:hover {
 
 .progressFill.progressDone {
   background: var(--status-completed);
+}
+
+/* ==========================================================================
+   Touch & phone layer
+   Targets: 44px minimum touch targets (Apple HIG 44pt / Material 48dp; WCAG 2.5.8
+   floor is 24px), 16px form text so iOS Safari doesn't zoom on focus, safe areas
+   for notches and the home indicator, and press feedback instead of hover.
+   ========================================================================== */
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Removes the double-tap-to-zoom delay on controls without disabling pinch zoom. */
+a,
+button,
+select,
+label,
+input,
+textarea,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  /* iOS zooms into any field under 16px; !important beats the many component-level sizes. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .btnSm {
+    height: 40px;
+    min-height: 40px;
+    padding: 0 0.9rem;
+  }
+
+  .iconBtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .input,
+  .select {
+    height: 44px;
+  }
+
+  .chip {
+    height: 36px;
+    padding: 0 0.85rem;
+  }
+
+  .tab {
+    min-height: 44px;
+  }
+
+  /* Small text links keep their look but get a taller hit area. */
+  .sectionLink,
+  .linkButton,
+  .readMore,
+  .backLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: -0.75rem 0;
+  }
+
+  /* Press feedback replaces hover. */
+  .btn:active:not(:disabled),
+  .iconBtn:active,
+  .chip:active,
+  .genreTile:active,
+  .menuItem:active {
+    transform: scale(0.97);
+  }
+
+  .btn,
+  .iconBtn,
+  .chip,
+  .genreTile,
+  .menuItem {
+    transition: transform 0.08s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .menuItem:active {
+    background: var(--surface-2);
+  }
+
+  /* Hover lifts look stuck after a tap on touch screens. */
+  .genreTile:hover {
+    transform: none;
+    box-shadow: var(--shadow);
+    border-color: transparent;
+  }
+}
+
+/* Landscape phones with a notch: keep content clear of the sensor housing. */
+.page {
+  padding-left: max(1.5rem, env(safe-area-inset-left));
+  padding-right: max(1.5rem, env(safe-area-inset-right));
+}
+
+@media (max-width: 620px) {
+  .page {
+    padding: 1.25rem max(1rem, env(safe-area-inset-right)) 2.5rem max(1rem, env(safe-area-inset-left));
+  }
+
+  .pageHeader {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  .pageHeader > :first-child {
+    min-width: 0;
+  }
+
+  .pageTitle {
+    font-size: 1.45rem;
+  }
+
+  .section {
+    margin-bottom: 1.75rem;
+  }
+
+  .panel {
+    padding: 1rem;
+  }
+
+  /* Tabs swipe sideways; a fade on the right edge hints there's more. */
+  .tabs {
+    margin-left: calc(-1 * max(1rem, env(safe-area-inset-left)));
+    margin-right: calc(-1 * max(1rem, env(safe-area-inset-right)));
+    padding: 0 max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 1rem;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+
+  .tab {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    padding: 0.7rem 0.75rem;
+  }
+
+  .emptyState {
+    padding: 2rem 1.25rem;
+  }
 }

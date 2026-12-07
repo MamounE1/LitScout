@@ -14,6 +14,36 @@ const NAV_ITEMS = [
   { to: '/profile', label: 'Profile', icon: User, end: false },
 ];
 
+/**
+ * On phones the header slides away while scrolling down and returns on any scroll up,
+ * giving the content more of the screen (the bottom tab bar always stays).
+ */
+function useHideOnScroll(): boolean {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let ticking = false;
+    function update() {
+      ticking = false;
+      const y = window.scrollY;
+      const delta = y - lastY;
+      if (Math.abs(delta) < 6) return;
+      const typing = document.activeElement?.closest('.headerSearch');
+      setHidden(delta > 0 && y > 120 && !typing);
+      lastY = y;
+    }
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return hidden;
+}
+
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '?';
@@ -29,6 +59,7 @@ export default function Header() {
   const [params] = useSearchParams();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const hidden = useHideOnScroll();
 
   // Mirror the current browse query in the header field.
   useEffect(() => {
@@ -60,7 +91,7 @@ export default function Header() {
 
   return (
     <>
-      <header className="siteHeader">
+      <header className={`siteHeader ${hidden ? 'headerHidden' : ''}`}>
         <div className="headerInner">
           <Link to="/" className="headerLogo" aria-label="LitScout home">
             <img src={LitScoutLogo} alt="LitScout" />
@@ -79,6 +110,7 @@ export default function Header() {
             <input
               ref={inputRef}
               type="search"
+              enterKeyHint="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search books, authors…"

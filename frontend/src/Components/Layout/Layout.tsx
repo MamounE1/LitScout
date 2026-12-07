@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import Header from '../Header/Header';
+import ErrorBoundary from './ErrorBoundary';
 import './Layout.css';
 
 export default function Layout() {
@@ -17,7 +18,10 @@ export default function Layout() {
       <a href="#main" className="skipLink">Skip to content</a>
       <Header />
       <main id="main" className="appMain">
-        <Outlet />
+        {/* Keyed by path so moving to another page clears a previous crash. */}
+        <ErrorBoundary key={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
       <footer className="appFooter">
         <div className="footerInner">

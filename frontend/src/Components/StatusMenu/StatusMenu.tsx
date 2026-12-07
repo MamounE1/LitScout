@@ -20,6 +20,7 @@ export default function StatusMenu({ book, variant = 'button', align = 'left' }:
   return (
     <Menu
       align={align}
+      sheetTitle={book.title}
       trigger={({ open, toggle }) =>
         variant === 'icon' ? (
           <button

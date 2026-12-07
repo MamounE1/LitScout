@@ -10,6 +10,7 @@ import { GENRE_GROUPS, SPOTLIGHT_GENRES } from '../api/catalog';
 import { useLibrary } from '../store/library';
 import BookRail from '../Components/BookRail/BookRail';
 import BookGrid from '../Components/BookCard/BookGrid';
+import { InstallBanner } from '../Components/Install/Install';
 import { useDocumentTitle } from '../hooks';
 import './HomePage.css';
 
@@ -69,6 +70,8 @@ export default function HomePage() {
           <form className="heroSearch" onSubmit={submit} role="search">
             <Search size={20} className="heroSearchIcon" />
             <input
+              type="search"
+              enterKeyHint="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by title, author or topic"
@@ -86,6 +89,8 @@ export default function HomePage() {
       </section>
 
       <div className="page homePage">
+        <InstallBanner />
+
         {reading.length > 0 && (
           <section className="section">
             <div className="sectionHeader">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { BookX, ExternalLink, Heart, ListPlus, Pencil, Quote } from 'lucide-react';
 import {
   DEFAULT_SEARCH, coverUrl, getAuthorWorks, getWork, openLibraryUrl, searchBooks, type Book,
@@ -50,6 +50,9 @@ export default function BookDetailsPage() {
       </div>
     );
   }
+
+  // A merged work resolves to its new id; move the URL there so library entries line up.
+  if (work.book.id !== id) return <Navigate to={`/book/${work.book.id}`} replace />;
 
   const { book } = work;
   const status = entry ? statusInfo(entry.status) : null;

@@ -6,9 +6,13 @@
   gap: 1.75rem 1.25rem;
 }
 
-/* Discover rails: one row of six on desktop. */
+/* Discover rails: one row of six on desktop (rails load up to 12 for swiping on phones). */
 .bookGridCompact {
   grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.bookGridCompact > :nth-child(n + 7) {
+  display: none;
 }
 
 @media (max-width: 1060px) {
@@ -18,8 +22,34 @@
 
 @media (max-width: 720px) {
   .bookGrid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 1.25rem 0.8rem; }
-  .bookGridCompact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .bookGridCompact > :nth-child(n + 4) { display: none; }
+}
+
+/* Phones: rails become a swipeable row; the next cover peeks in to show there's more. */
+@media (max-width: 720px) {
+  .bookGridCompact {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 max(1rem, env(safe-area-inset-left));
+    margin: 0 calc(-1 * max(1rem, env(safe-area-inset-right))) 0 calc(-1 * max(1rem, env(safe-area-inset-left)));
+    padding: 0 max(1rem, env(safe-area-inset-right)) 0.25rem max(1rem, env(safe-area-inset-left));
+    scrollbar-width: none;
+  }
+
+  .bookGridCompact::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bookGridCompact > *,
+  .bookGridCompact > :nth-child(n + 5),
+  .bookGridCompact > :nth-child(n + 7) {
+    display: flex;
+    flex: 0 0 clamp(112px, 34vw, 150px);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
 }
 
 /* ----- Card ----- */
@@ -193,6 +223,34 @@
 
   .cardActions.hasFav .menuRoot {
     visibility: visible;
+  }
+}
+
+/* Touch: buttons grow a little and get an invisible 44px hit area, without covering more of the cover. */
+@media (pointer: coarse) {
+  .cardActions {
+    gap: 10px;
+  }
+
+  .cardAction {
+    position: relative;
+    width: 34px;
+    height: 34px;
+  }
+
+  .cardAction::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+  }
+
+  .cardAction:hover {
+    transform: none;
+  }
+
+  .cardAction:active {
+    transform: scale(0.9);
   }
 }
 
@@ -393,6 +451,16 @@
   align-items: center;
   gap: 5px;
   min-width: 0;
+}
+
+.cardStatusText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardStatus > :last-child:not(.cardStatusLabel) {
+  flex-shrink: 0;
 }
 
 .cardStatusLabel .statusDot {

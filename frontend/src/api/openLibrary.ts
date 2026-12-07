@@ -69,7 +69,7 @@ export function cleanSubjects(subjects: string[] | undefined, limit = 24): strin
 function fromDoc(doc: SearchDoc): Book {
   return {
     id: workId(doc.key),
-    title: doc.title,
+    title: doc.title || 'Untitled',
     authors: doc.author_name ?? [],
     authorKeys: doc.author_key ?? [],
     coverId: doc.cover_i,
@@ -265,7 +265,9 @@ export interface WorkDetails {
 }
 
 interface WorkJson {
-  title: string;
+  title?: string;
+  type?: { key: string };
+  location?: string;        // set when this work was merged into another (type /type/redirect)
   description?: string | { value?: string };
   first_sentence?: string | { value?: string };
   subjects?: string[];
@@ -296,7 +298,7 @@ export function cleanText(raw: string): string {
     .trim();
 }
 
-export async function getWork(id: string, signal?: AbortSignal): Promise<WorkDetails | null> {
+export async function getWork(id: string, signal?: AbortSignal, hops = 0): Promise<WorkDetails | null> {
   const searchParams = new URLSearchParams({ q: `key:/works/${id}`, fields: SEARCH_FIELDS, limit: '1' });
   const [search, work, ratings, shelves] = await Promise.all([
     getJson<{ docs?: SearchDoc[] }>(`${BASE}/search.json?${searchParams}`, signal),
@@ -310,12 +312,18 @@ export async function getWork(id: string, signal?: AbortSignal): Promise<WorkDet
     getJson<{ counts: WorkDetails['shelves'] }>(`${BASE}/works/${id}/bookshelves.json`, signal).catch(() => null),
   ]);
 
+  // Merged duplicates leave a redirect stub behind; follow it to the surviving work.
+  if (work?.type?.key === '/type/redirect' && work.location && hops < 3) {
+    const target = work.location.replace('/works/', '');
+    if (target && target !== id) return getWork(target, signal, hops + 1);
+  }
+
   const doc = search.docs?.[0];
-  if (!doc && !work) return null;
+  if (!doc && !work?.title) return null;
 
   const book: Book = doc
     ? fromDoc(doc)
-    : { id, title: work!.title, authors: [], authorKeys: (work!.authors ?? []).map((a) => a.author.key.replace('/authors/', '')), coverId: work!.covers?.[0] };
+    : { id, title: work!.title!, authors: [], authorKeys: (work!.authors ?? []).map((a) => a.author.key.replace('/authors/', '')), coverId: work!.covers?.[0] };
 
   return {
     book,

@@ -3,20 +3,16 @@
    ========================================================================== */
 
 :root {
-  --accent: #667eea;
-  --accent-2: #764ba2;
-  --accent-light: #a3b1ff;
-  --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --star: #f5b301;
-
   /*
-   * Color has one job per meaning, and nothing else borrows it:
-   *   accent (indigo/violet)  brand, links, focus, selection
-   *   star (gold)             ratings and scores
-   *   heart (pink)            favorites
-   *   danger (red)            destructive actions
-   *   status-*                reading status, read like a traffic light:
-   *     planning = not started (slate), reading = in progress (blue),
+   * One flat brand violet, no gradients: color carries meaning, not decoration.
+   * Neutrals are tinted toward the violet so the page feels cool and of a piece,
+   * never plain grey. Every color has one job, and nothing else borrows it:
+   *   accent (violet)   brand, links, focus, selection, primary buttons
+   *   star (gold)       ratings and scores
+   *   heart (rose)      favorites
+   *   danger (red)      destructive actions
+   *   status-*          reading status, read like a traffic light:
+   *     planning = not started (slate), reading = in progress (sky),
    *     completed = done (green), paused = on hold (amber), dropped = stopped (red)
    * Status is always shown with its label too, never by color alone.
    */
@@ -27,66 +23,95 @@
   --header-h: 64px;
   --content-w: 1280px;
 
-  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Newsreader (an editorial serif) for titles; Hanken Grotesk for reading and controls. */
+  --font: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
   color-scheme: light;
 }
 
 :root,
 :root[data-theme='light'] {
-  --bg: #edf1f5;
+  --bg: #f3f2f8;
   --surface: #ffffff;
-  --surface-2: #f5f7fa;
-  --surface-3: #e6ebf1;
-  --text: #1f2a3a;
-  --text-2: #5c6b80;
-  --text-3: #8a97a8;
-  --border: #dde3ea;
-  --overlay: rgba(15, 22, 34, 0.55);
-  --shadow: 0 1px 3px rgba(31, 42, 58, 0.08), 0 4px 14px rgba(31, 42, 58, 0.05);
-  --shadow-lg: 0 12px 40px rgba(31, 42, 58, 0.18);
-  --toast-bg: #1f2a3a;
-  --toast-text: #f2f5f9;
-  --skeleton: #e3e8ee;
-  --skeleton-shine: #f1f4f8;
-  --header-bg: rgba(255, 255, 255, 0.86);
-  --accent-text: #5867dd;
+  --surface-2: #f7f6fb;
+  --surface-3: #ebe9f3;
+  --text: #18162b;
+  --text-2: #56536e;
+  --text-3: #85829c;
+  --border: #e2e0eb;
+  --overlay: rgba(16, 14, 32, 0.55);
+  --shadow: 0 1px 2px rgba(24, 22, 43, 0.06), 0 6px 18px -10px rgba(24, 22, 43, 0.18);
+  --shadow-lg: 0 18px 44px -12px rgba(24, 22, 43, 0.3);
+  --toast-bg: #18162b;
+  --toast-text: #f3f2f8;
+  --toast-action: #b9adff;
+  --skeleton: #e7e5f0;
+  --skeleton-shine: #f3f2f8;
+  --header-bg: rgba(255, 255, 255, 0.88);
 
-  --heart: #db2777;
-  --danger: #dc2626;
-  --status-planning: #64748b;
-  --status-reading: #2563eb;
-  --status-completed: #16a34a;
-  --status-paused: #d97706;
-  --status-dropped: #dc2626;
+  --accent: #5a3fd1;
+  --accent-text: #4c33bd;
+  --accent-ink: #ffffff;
+  --accent-hover: #4c33bd;
+  --accent-soft: #ece8fc;
+  --focus-ring: rgba(90, 63, 209, 0.22);
+
+  /* The home page's hero: a flat, quiet violet ground. */
+  --stage: #e6e1fa;
+  --stage-ink: #18162b;
+  --stage-muted: #4d4870;
+  --stage-line: rgba(24, 22, 43, 0.16);
+
+  --star: #d99a06;
+  --heart: #d6336c;
+  --danger: #d1343b;
+  --status-planning: #67708a;
+  --status-reading: #0b7cc1;
+  --status-completed: #21924f;
+  --status-paused: #cf7f06;
+  --status-dropped: #d1343b;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0b1622;
-  --surface: #151f2e;
-  --surface-2: #1b2738;
-  --surface-3: #22324a;
-  --text: #e6edf5;
-  --text-2: #9fadbd;
-  --text-3: #72849a;
-  --border: #23344b;
-  --overlay: rgba(4, 8, 14, 0.7);
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.2);
-  --shadow-lg: 0 14px 44px rgba(0, 0, 0, 0.5);
-  --toast-bg: #22324a;
-  --toast-text: #e6edf5;
-  --skeleton: #1b2738;
-  --skeleton-shine: #22324a;
-  --header-bg: rgba(21, 31, 46, 0.88);
-  --accent-text: #a3b1ff;
+  --bg: #0f0e17;
+  --surface: #17161f;
+  --surface-2: #1e1c29;
+  --surface-3: #282536;
+  --text: #ecebf4;
+  --text-2: #a7a4bd;
+  --text-3: #7a7792;
+  --border: #2a2839;
+  --overlay: rgba(6, 5, 12, 0.72);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px -10px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 18px 44px -12px rgba(0, 0, 0, 0.6);
+  --toast-bg: #282536;
+  --toast-text: #ecebf4;
+  --toast-action: #b9adff;
+  --skeleton: #1e1c29;
+  --skeleton-shine: #282536;
+  --header-bg: rgba(23, 22, 31, 0.88);
 
-  --heart: #f472b6;
-  --danger: #f87171;
-  --status-planning: #94a3b8;
-  --status-reading: #60a5fa;
-  --status-completed: #4ade80;
-  --status-paused: #fbbf24;
-  --status-dropped: #f87171;
+  --accent: #a493ff;
+  --accent-text: #b9adff;
+  --accent-ink: #15112b;
+  --accent-hover: #b9adff;
+  --accent-soft: #272143;
+  --focus-ring: rgba(164, 147, 255, 0.28);
+
+  --stage: #1d1933;
+  --stage-ink: #ecebf4;
+  --stage-muted: #aaa4cc;
+  --stage-line: rgba(236, 235, 244, 0.16);
+
+  --star: #f2bd42;
+  --heart: #f27aa6;
+  --danger: #f2777b;
+  --status-planning: #9aa2b8;
+  --status-reading: #4fb3f0;
+  --status-completed: #4fcf83;
+  --status-paused: #f5b84a;
+  --status-dropped: #f2777b;
 }
 
 *,
@@ -143,6 +168,14 @@ h1, h2, h3, h4 {
   line-height: 1.25;
 }
 
+/* Display type: titles are set in the serif, everything you read or tap in the sans. */
+.display,
+.pageTitle,
+.sectionTitle {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
 p {
   margin: 0;
 }
@@ -188,9 +221,10 @@ p {
 }
 
 .pageTitle {
-  font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 2.1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
 }
 
 .pageSubtitle {
@@ -211,11 +245,10 @@ p {
 }
 
 .sectionTitle {
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-2);
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
 }
 
 .sectionLink {
@@ -261,13 +294,13 @@ p {
 }
 
 .btnPrimary {
-  background: var(--accent-gradient);
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .btnPrimary:hover:not(:disabled) {
-  color: #fff;
-  filter: brightness(1.08);
+  background: var(--accent-hover);
+  color: var(--accent-ink);
 }
 
 .btnSecondary {
@@ -376,7 +409,7 @@ p {
 .select {
   appearance: none;
   padding-right: 2rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a97a8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2385829c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   cursor: pointer;
@@ -395,7 +428,7 @@ p {
 .textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .input::placeholder,
@@ -429,9 +462,9 @@ button.chip:hover {
 }
 
 .chip.active {
-  background: var(--accent-gradient);
+  background: var(--accent);
   border-color: transparent;
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 .chipRow {

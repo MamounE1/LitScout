@@ -17,10 +17,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--accent-gradient);
-  color: #fff;
-  font-size: 3rem;
-  font-weight: 800;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--font-display);
+  font-size: 3.4rem;
+  font-weight: 500;
 }
 
 .authorLife {

@@ -11,12 +11,12 @@ interface BookCoverProps {
   eager?: boolean;
 }
 
-// Cover-less books get a muted slate-blue "cloth binding" that varies slightly by title, so neighbours
-// stay distinguishable without introducing colors that could be mistaken for reading status.
+// Cover-less books get a flat, muted slate-violet "cloth binding" that varies slightly by title, so
+// neighbours stay distinguishable without introducing colors that could be mistaken for reading status.
 function shade(title: string): { hue: number; light: number } {
   let h = 0;
   for (let i = 0; i < title.length; i++) h = (h * 31 + title.charCodeAt(i)) >>> 0;
-  return { hue: 200 + (h % 60), light: 30 + ((h >> 8) % 10) };
+  return { hue: 225 + (h % 45), light: 28 + ((h >> 8) % 10) };
 }
 
 export default function BookCover({ coverId, title, size = 'M', className = '', eager = false }: BookCoverProps) {
@@ -28,7 +28,7 @@ export default function BookCover({ coverId, title, size = 'M', className = '', 
     return (
       <div
         className={`cover coverPlaceholder ${className}`}
-        style={{ background: `linear-gradient(160deg, hsl(${hue} 22% ${light + 8}%), hsl(${hue + 10} 26% ${light - 8}%))` }}
+        style={{ background: `hsl(${hue} 20% ${light}%)` }}
         role="img"
         aria-label={title}
       >

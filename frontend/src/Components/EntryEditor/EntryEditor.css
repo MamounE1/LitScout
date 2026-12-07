@@ -1,7 +1,7 @@
 .editorBanner {
   position: relative;
   height: 120px;
-  background: var(--accent-gradient);
+  background: #241f3d;
   overflow: hidden;
 }
 

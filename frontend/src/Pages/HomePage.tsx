@@ -62,7 +62,11 @@ export default function HomePage() {
       <section className="hero">
         <div className="heroInner">
           <h1 className="heroTitle">
-            {Object.keys(entries).length > 0 && name !== 'Reader' ? `Welcome back, ${name}.` : 'Discover your next read.'}
+            {Object.keys(entries).length > 0 && name !== 'Reader' ? (
+              <>Welcome back, <em>{name}.</em></>
+            ) : (
+              <>Discover your <em>next read.</em></>
+            )}
           </h1>
           <p className="heroSubtitle">
             Search millions of books, track what you're reading and build lists, all saved on this device.

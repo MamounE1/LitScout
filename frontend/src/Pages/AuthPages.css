@@ -13,18 +13,16 @@
   box-shadow: 0 20px 60px var(--shadow);
   width: 100%;
   max-width: 450px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font);
 }
 
 .authCard h2 {
   margin: 0 0 0.5rem 0;
   text-align: center;
   font-size: 2.5rem;
-  font-weight: 700;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text);
 }
 
 .authCard h2 + p {
@@ -45,7 +43,7 @@
   border: 2px solid var(--border-color);
   border-radius: 12px;
   font-size: 1rem;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font);
   transition: all 0.2s ease;
   color: var(--text-primary);
   background: var(--card-bg);
@@ -57,19 +55,19 @@
 
 .authCard input:focus {
   outline: none;
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .authCard button {
   padding: 1rem 1.5rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--accent);
   color: white;
   border: none;
   border-radius: 12px;
   font-size: 1rem;
   font-weight: 600;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font);
   cursor: pointer;
   transition: all 0.3s ease;
   margin-top: 0.5rem;
@@ -77,11 +75,11 @@
 
 .authCard button:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+  box-shadow: var(--shadow);
 }
 
 .authCard button:disabled {
-  background: linear-gradient(135deg, #cbd5e0 0%, #a0aec0 100%);
+  background: var(--surface-3);
   cursor: not-allowed;
   transform: none;
 }
@@ -104,14 +102,14 @@
 }
 
 .authLink a {
-  color: #667eea;
+  color: var(--accent-text);
   text-decoration: none;
   font-weight: 600;
   transition: color 0.2s ease;
 }
 
 .authLink a:hover {
-  color: #764ba2;
+  color: var(--accent-hover);
   text-decoration: none;
 }
 

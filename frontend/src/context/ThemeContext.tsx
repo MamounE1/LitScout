@@ -18,7 +18,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#151f2e' : '#ffffff');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#17161f' : '#ffffff');
   }, [isDark]);
 
   const toggleTheme = () => {

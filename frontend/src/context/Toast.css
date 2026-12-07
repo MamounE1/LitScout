@@ -33,7 +33,7 @@
 .toastAction {
   background: none;
   border: none;
-  color: var(--accent-light);
+  color: var(--toast-action);
   font: inherit;
   font-weight: 700;
   cursor: pointer;

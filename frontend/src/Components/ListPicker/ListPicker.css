@@ -51,11 +51,11 @@
   border-radius: 5px;
   border: 2px solid var(--border);
   flex-shrink: 0;
-  color: #fff;
+  color: var(--accent-ink);
 }
 
 .pickerItem.checked .pickerBox {
-  background: var(--accent-gradient);
+  background: var(--accent);
   border-color: transparent;
 }
 

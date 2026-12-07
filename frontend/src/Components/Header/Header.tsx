@@ -3,7 +3,6 @@ import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-
 import { Compass, Home, Library, ListOrdered, Moon, Search, Sun, User } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useLibrary } from '../../store/library';
-import LitScoutLogo from '../../images/LitScoutLogo.svg';
 import './Header.css';
 
 const NAV_ITEMS = [
@@ -94,7 +93,8 @@ export default function Header() {
       <header className={`siteHeader ${hidden ? 'headerHidden' : ''}`}>
         <div className="headerInner">
           <Link to="/" className="headerLogo" aria-label="LitScout home">
-            <img src={LitScoutLogo} alt="LitScout" />
+            <img src="/favicon.svg" alt="" width={30} height={30} />
+            <span className="headerWordmark">LitScout</span>
           </Link>
 
           <nav className="headerNav" aria-label="Main">

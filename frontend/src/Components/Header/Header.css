@@ -21,11 +21,31 @@
 .headerLogo {
   flex-shrink: 0;
   display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--text);
+}
+
+.headerLogo:hover {
+  color: var(--text);
 }
 
 .headerLogo img {
-  height: 42px;
-  width: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.headerWordmark {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  /* Newsreader sits high in its line box; nudge so its capitals center on the icon. */
+  position: relative;
+  top: 0.13em;
 }
 
 .headerNav {
@@ -34,7 +54,8 @@
 }
 
 .navLink {
-  padding: 0.45rem 0.8rem;
+  /* One extra pixel on top centers the glyphs, which ride slightly high in Hanken Grotesk. */
+  padding: calc(0.45rem + 1px) 0.8rem calc(0.45rem - 1px);
   border-radius: var(--radius);
   font-size: 0.9rem;
   font-weight: 600;
@@ -73,7 +94,7 @@
   outline: none;
   border-color: var(--accent);
   background: var(--surface);
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .headerSearch input::-webkit-search-cancel-button {
@@ -123,16 +144,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--accent-gradient);
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 0.02em;
 }
 
 .headerAvatar:hover {
-  color: #fff;
-  filter: brightness(1.1);
+  background: var(--accent-hover);
+  color: var(--accent-ink);
 }
 
 .headerAvatar.active {
@@ -223,8 +244,8 @@
     height: 40px;
   }
 
-  .headerLogo img {
-    height: 34px;
+  .headerWordmark {
+    font-size: 1.35rem;
   }
 
   .headerKbd,
@@ -236,9 +257,7 @@
 
 @media (max-width: 400px) {
   .headerLogo img {
-    height: 30px;
-    max-width: 96px;
-    object-fit: cover;
-    object-position: left;
+    width: 28px;
+    height: 28px;
   }
 }

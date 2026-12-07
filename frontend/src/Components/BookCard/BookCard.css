@@ -97,8 +97,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--accent-gradient);
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 800;
   font-size: 0.78rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
@@ -301,7 +301,9 @@
 .rowRank {
   width: 2rem;
   text-align: center;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
   color: var(--text-3);
   flex-shrink: 0;
 }

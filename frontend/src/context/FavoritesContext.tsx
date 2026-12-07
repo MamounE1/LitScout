@@ -1,14 +1,24 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+} from 'firebase/firestore';
 import { useAuth } from './AuthContext';
+import { db } from '../lib/firebase';
 import type { Book } from '../utils/openLibrary';
 
-interface FavoriteRow {
-  id: number;
+// Firestore layout: users/{uid}/favorites/{bookId}
+interface FavoriteDoc {
   book_id: string;
   title: string;
   authors: string[] | null;
   cover_url: string | null;
-  created_at: string;
 }
 
 interface FavoritesContextValue {
@@ -19,9 +29,7 @@ interface FavoritesContextValue {
 
 const FavoritesContext = createContext<FavoritesContextValue | null>(null);
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
-
-function toBook(row: FavoriteRow): Book {
+function toBook(row: FavoriteDoc): Book {
   return {
     id: row.book_id,
     volumeInfo: {
@@ -32,7 +40,7 @@ function toBook(row: FavoriteRow): Book {
   };
 }
 
-function toPayload(book: Book) {
+function toPayload(book: Book): FavoriteDoc {
   return {
     book_id: book.id,
     title: book.volumeInfo.title,
@@ -41,48 +49,48 @@ function toPayload(book: Book) {
   };
 }
 
+// Open Library ids look like "/works/OL123W"; slashes aren't allowed in doc ids.
+function docId(bookId: string): string {
+  return bookId.replace(/\//g, '_');
+}
+
 export function FavoritesProvider({ children }: { children: ReactNode }) {
-  const { user, token } = useAuth();
+  const { user } = useAuth();
   const [favorites, setFavorites] = useState<Book[]>([]);
+  const uid = user?.id;
 
   useEffect(() => {
-    if (!user || !token) {
+    if (!uid || !db) {
       setFavorites([]);
       return;
     }
 
-    (async () => {
-      const res = await fetch(`${API_URL}/favorites`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const rows: FavoriteRow[] = await res.json();
-        setFavorites(rows.map(toBook));
-      }
-    })();
-  }, [user, token]);
+    const q = query(collection(db, 'users', uid, 'favorites'), orderBy('created_at'));
+    return onSnapshot(
+      q,
+      (snap) => setFavorites(snap.docs.map((d) => toBook(d.data() as FavoriteDoc))),
+      (err) => console.error('Failed to load favorites:', err),
+    );
+  }, [uid]);
 
   function isFavorite(bookId: string): boolean {
     return favorites.some((book) => book.id === bookId);
   }
 
   async function toggleFavorite(book: Book) {
-    if (!user || !token) return;
+    if (!uid || !db) return;
 
-    const already = isFavorite(book.id);
-    if (already) {
-      setFavorites((prev) => prev.filter((b) => b.id !== book.id));
-      await fetch(`${API_URL}/favorites/${book.id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-    } else {
-      setFavorites((prev) => [...prev, book]);
-      await fetch(`${API_URL}/favorites`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(toPayload(book)),
-      });
+    const ref = doc(db, 'users', uid, 'favorites', docId(book.id));
+    try {
+      if (isFavorite(book.id)) {
+        setFavorites((prev) => prev.filter((b) => b.id !== book.id));
+        await deleteDoc(ref);
+      } else {
+        setFavorites((prev) => [...prev, book]);
+        await setDoc(ref, { ...toPayload(book), created_at: serverTimestamp() });
+      }
+    } catch (err) {
+      console.error('Failed to update favorite:', err);
     }
   }
 

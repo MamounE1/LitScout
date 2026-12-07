@@ -1,9 +1,11 @@
-fastapi
-uvicorn[standard]
-sqlalchemy
-psycopg[binary]
-bcrypt
-python-jose[cryptography]
-pydantic-settings
-python-dotenv
-email-validator
+# DISABLED: legacy FastAPI + Supabase backend, replaced by Firebase (Auth + Firestore).
+# Kept for reference only; uncomment to restore.
+# fastapi
+# uvicorn[standard]
+# sqlalchemy
+# psycopg[binary]
+# bcrypt
+# python-jose[cryptography]
+# pydantic-settings
+# python-dotenv
+# email-validator

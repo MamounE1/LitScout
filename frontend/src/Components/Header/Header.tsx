@@ -115,9 +115,11 @@ export default function Header(){
                         )}
                     </div>
                 ) : (
-                    <Link to="/login">
-                        <button className="signInBtn">Sign In</button>
-                    </Link>
+                    // Sign-in is disabled until Firebase auth is configured.
+                    // To re-enable, wrap the button in <Link to="/login"> and drop `disabled`.
+                    <button className="signInBtn" disabled title="Sign in is temporarily unavailable">
+                        Sign In
+                    </button>
                 )}
             </div>
         </header>

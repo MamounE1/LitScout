@@ -26,14 +26,14 @@ This is a monorepo with the frontend and backend separated into their own folder
 ```
 LitScout/
 ├── frontend/   # React + Vite app (deployed to Netlify)
-└── backend/    # FastAPI + SQLAlchemy API, backed by Supabase Postgres
+└── backend/    # Legacy FastAPI API (disabled, commented out; see backend/README.md)
 ```
 
 ## Technologies
 
-- **Frontend:** React, Vite, React Router, JavaScript, HTML5 / CSS3, Netlify
-- **Backend:** Python, FastAPI, SQLAlchemy, JWT auth (bcrypt-hashed passwords)
-- **Database:** Supabase (Postgres)
+- **Frontend:** React, Vite, React Router, TypeScript, HTML5 / CSS3, Netlify
+- **Backend:** Firebase Authentication (email/password)
+- **Database:** Cloud Firestore (favorites stored under `users/{uid}/favorites`)
 
 ---
 

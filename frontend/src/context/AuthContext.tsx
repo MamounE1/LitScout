@@ -1,119 +1,106 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  type User as FirebaseUser,
+} from 'firebase/auth';
+import { FirebaseError } from 'firebase/app';
+import { auth } from '../lib/firebase';
 
 export interface User {
-  id: number;
+  id: string;
   name: string;
   email: string;
   created_at: string;
 }
 
-interface AuthResponse {
-  access_token: string;
-  token_type: string;
-  user: User;
-}
-
 interface AuthContextValue {
   user: User | null;
-  token: string | null;
-  login: (email: string, password: string) => Promise<AuthResponse>;
-  register: (name: string, email: string, password: string) => Promise<AuthResponse>;
-  logout: () => void;
+  login: (email: string, password: string) => Promise<User>;
+  register: (name: string, email: string, password: string) => Promise<User>;
+  logout: () => Promise<void>;
   loading: boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+function toUser(fbUser: FirebaseUser, nameOverride?: string): User {
+  return {
+    id: fbUser.uid,
+    name: nameOverride ?? fbUser.displayName ?? fbUser.email?.split('@')[0] ?? 'Reader',
+    email: fbUser.email ?? '',
+    created_at: fbUser.metadata.creationTime ?? new Date().toISOString(),
+  };
+}
 
-// FastAPI returns `detail` as a string for HTTPException (400/401) and as an
-// array of error objects for request validation failures (422). Normalize both.
-function parseError(detail: unknown, fallback: string): string {
-  if (typeof detail === 'string') return detail;
-  if (Array.isArray(detail) && detail.length > 0) {
-    return detail[0].msg || fallback;
+const ERROR_MESSAGES: Record<string, string> = {
+  'auth/invalid-credential': 'Incorrect email or password',
+  'auth/invalid-email': 'Please enter a valid email address',
+  'auth/user-disabled': 'This account has been disabled',
+  'auth/email-already-in-use': 'An account with this email already exists',
+  'auth/weak-password': 'Password must be at least 6 characters',
+  'auth/too-many-requests': 'Too many attempts. Please try again later',
+  'auth/network-request-failed': 'Network error. Check your connection',
+};
+
+function toError(err: unknown, fallback: string): Error {
+  if (err instanceof FirebaseError) {
+    return new Error(ERROR_MESSAGES[err.code] ?? fallback);
   }
-  return fallback;
+  return err instanceof Error ? err : new Error(fallback);
+}
+
+function requireAuth() {
+  if (!auth) throw new Error('Accounts are not available right now');
+  return auth;
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(auth));
 
   useEffect(() => {
-    if (token) {
-      fetchUser();
-    } else {
+    if (!auth) return;
+    return onAuthStateChanged(auth, (fbUser) => {
+      // Keep a name set by register() if the profile update hasn't propagated yet.
+      setUser((prev) => (fbUser ? toUser(fbUser, prev?.id === fbUser.uid ? prev.name : undefined) : null));
       setLoading(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+    });
+  }, []);
 
-  async function fetchUser() {
+  async function login(email: string, password: string): Promise<User> {
     try {
-      const res = await fetch(`${API_URL}/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        setUser(await res.json());
-      } else {
-        logout();
-      }
+      const { user: fbUser } = await signInWithEmailAndPassword(requireAuth(), email, password);
+      const u = toUser(fbUser);
+      setUser(u);
+      return u;
     } catch (err) {
-      console.error('Failed to fetch user:', err);
-      logout();
-    } finally {
-      setLoading(false);
+      throw toError(err, 'Login failed');
     }
   }
 
-  async function login(email: string, password: string): Promise<AuthResponse> {
-    const res = await fetch(`${API_URL}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
-
-    if (!res.ok) {
-      const error = await res.json().catch(() => ({}));
-      throw new Error(parseError(error.detail, 'Login failed'));
+  async function register(name: string, email: string, password: string): Promise<User> {
+    try {
+      const { user: fbUser } = await createUserWithEmailAndPassword(requireAuth(), email, password);
+      await updateProfile(fbUser, { displayName: name });
+      const u = toUser(fbUser, name);
+      setUser(u);
+      return u;
+    } catch (err) {
+      throw toError(err, 'Registration failed');
     }
-
-    const data: AuthResponse = await res.json();
-    setToken(data.access_token);
-    setUser(data.user);
-    localStorage.setItem('token', data.access_token);
-    return data;
   }
 
-  async function register(name: string, email: string, password: string): Promise<AuthResponse> {
-    const res = await fetch(`${API_URL}/auth/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password }),
-    });
-
-    if (!res.ok) {
-      const error = await res.json().catch(() => ({}));
-      throw new Error(parseError(error.detail, 'Registration failed'));
-    }
-
-    const data: AuthResponse = await res.json();
-    setToken(data.access_token);
-    setUser(data.user);
-    localStorage.setItem('token', data.access_token);
-    return data;
-  }
-
-  function logout() {
-    setToken(null);
+  async function logout() {
+    if (auth) await signOut(auth);
     setUser(null);
-    localStorage.removeItem('token');
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout, loading }}>
+    <AuthContext.Provider value={{ user, login, register, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );

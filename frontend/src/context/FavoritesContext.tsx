@@ -1,11 +1,27 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { useAuth } from './AuthContext';
+import type { Book } from '../utils/openLibrary';
 
-const FavoritesContext = createContext();
+interface FavoriteRow {
+  id: number;
+  book_id: string;
+  title: string;
+  authors: string[] | null;
+  cover_url: string | null;
+  created_at: string;
+}
+
+interface FavoritesContextValue {
+  favorites: Book[];
+  isFavorite: (bookId: string) => boolean;
+  toggleFavorite: (book: Book) => Promise<void>;
+}
+
+const FavoritesContext = createContext<FavoritesContextValue | null>(null);
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
-function toBook(row) {
+function toBook(row: FavoriteRow): Book {
   return {
     id: row.book_id,
     volumeInfo: {
@@ -16,7 +32,7 @@ function toBook(row) {
   };
 }
 
-function toPayload(book) {
+function toPayload(book: Book) {
   return {
     book_id: book.id,
     title: book.volumeInfo.title,
@@ -25,9 +41,9 @@ function toPayload(book) {
   };
 }
 
-export function FavoritesProvider({ children }) {
+export function FavoritesProvider({ children }: { children: ReactNode }) {
   const { user, token } = useAuth();
-  const [favorites, setFavorites] = useState([]);
+  const [favorites, setFavorites] = useState<Book[]>([]);
 
   useEffect(() => {
     if (!user || !token) {
@@ -40,16 +56,17 @@ export function FavoritesProvider({ children }) {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
-        setFavorites((await res.json()).map(toBook));
+        const rows: FavoriteRow[] = await res.json();
+        setFavorites(rows.map(toBook));
       }
     })();
   }, [user, token]);
 
-  function isFavorite(bookId) {
+  function isFavorite(bookId: string): boolean {
     return favorites.some((book) => book.id === bookId);
   }
 
-  async function toggleFavorite(book) {
+  async function toggleFavorite(book: Book) {
     if (!user || !token) return;
 
     const already = isFavorite(book.id);
@@ -76,7 +93,8 @@ export function FavoritesProvider({ children }) {
   );
 }
 
-export function useFavorites() {
+// eslint-disable-next-line react-refresh/only-export-components
+export function useFavorites(): FavoritesContextValue {
   const context = useContext(FavoritesContext);
   if (!context) {
     throw new Error('useFavorites must be used within FavoritesProvider');

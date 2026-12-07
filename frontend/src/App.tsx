@@ -2,11 +2,11 @@ import { Routes, Route } from "react-router-dom"
 import { FavoritesProvider } from "./context/FavoritesContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider } from "./context/AuthContext";
-import BookListPage from "./Pages/BookListPage.jsx";
-import BookDetailsPage from "./Pages/BookDetailsPage.jsx";
-import FavoritesPage from "./Pages/FavoritesPage.jsx";
-import LoginPage from "./Pages/LoginPage.jsx";
-import RegisterPage from "./Pages/RegisterPage.jsx";
+import BookListPage from "./Pages/BookListPage";
+import BookDetailsPage from "./Pages/BookDetailsPage";
+import FavoritesPage from "./Pages/FavoritesPage";
+import LoginPage from "./Pages/LoginPage";
+import RegisterPage from "./Pages/RegisterPage";
 
 export default function App() {
   return (

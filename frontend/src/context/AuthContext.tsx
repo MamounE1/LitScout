@@ -1,12 +1,34 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 
-const AuthContext = createContext(null);
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  created_at: string;
+}
+
+interface AuthResponse {
+  access_token: string;
+  token_type: string;
+  user: User;
+}
+
+interface AuthContextValue {
+  user: User | null;
+  token: string | null;
+  login: (email: string, password: string) => Promise<AuthResponse>;
+  register: (name: string, email: string, password: string) => Promise<AuthResponse>;
+  logout: () => void;
+  loading: boolean;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 // FastAPI returns `detail` as a string for HTTPException (400/401) and as an
 // array of error objects for request validation failures (422). Normalize both.
-function parseError(detail, fallback) {
+function parseError(detail: unknown, fallback: string): string {
   if (typeof detail === 'string') return detail;
   if (Array.isArray(detail) && detail.length > 0) {
     return detail[0].msg || fallback;
@@ -14,9 +36,9 @@ function parseError(detail, fallback) {
   return fallback;
 }
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem('token'));
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -46,7 +68,7 @@ export function AuthProvider({ children }) {
     }
   }
 
-  async function login(email, password) {
+  async function login(email: string, password: string): Promise<AuthResponse> {
     const res = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -58,14 +80,14 @@ export function AuthProvider({ children }) {
       throw new Error(parseError(error.detail, 'Login failed'));
     }
 
-    const data = await res.json();
+    const data: AuthResponse = await res.json();
     setToken(data.access_token);
     setUser(data.user);
     localStorage.setItem('token', data.access_token);
     return data;
   }
 
-  async function register(name, email, password) {
+  async function register(name: string, email: string, password: string): Promise<AuthResponse> {
     const res = await fetch(`${API_URL}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -77,7 +99,7 @@ export function AuthProvider({ children }) {
       throw new Error(parseError(error.detail, 'Registration failed'));
     }
 
-    const data = await res.json();
+    const data: AuthResponse = await res.json();
     setToken(data.access_token);
     setUser(data.user);
     localStorage.setItem('token', data.access_token);
@@ -97,7 +119,8 @@ export function AuthProvider({ children }) {
   );
 }
 
-export function useAuth() {
+// eslint-disable-next-line react-refresh/only-export-components
+export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
   if (!context) {
     throw new Error('useAuth must be used within AuthProvider');

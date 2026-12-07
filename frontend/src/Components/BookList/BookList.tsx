@@ -1,7 +1,16 @@
+import type { RefObject } from "react"
 import BookCard from "../BookCard/BookCard"
+import type { Book } from "../../utils/openLibrary"
 import "./BookList.css"
 
-export default function BookList({books, loadMoreRef, isFavorite, toggleFavorite}){
+interface BookListProps {
+    books: Book[];
+    loadMoreRef: RefObject<HTMLDivElement | null>;
+    isFavorite: (bookId: string) => boolean;
+    toggleFavorite: (book: Book) => void;
+}
+
+export default function BookList({books, loadMoreRef, isFavorite, toggleFavorite}: BookListProps){
     return (
         <>
             <div className="allBooksContainer">

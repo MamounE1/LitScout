@@ -1,9 +1,15 @@
 import { SlidersHorizontal } from "lucide-react";
-import { DEFAULT_FILTERS } from "./defaultFilters";
+import { DEFAULT_FILTERS, type FiltersState } from "./defaultFilters";
 import "./Filters.css";
 
-export default function Filters({ filters, onFilterChange, onClearFilters }) {
-  const activeFiltersCount = Object.keys(DEFAULT_FILTERS)
+interface FiltersProps {
+  filters: FiltersState;
+  onFilterChange: (filterName: keyof FiltersState, value: string) => void;
+  onClearFilters: () => void;
+}
+
+export default function Filters({ filters, onFilterChange, onClearFilters }: FiltersProps) {
+  const activeFiltersCount = (Object.keys(DEFAULT_FILTERS) as (keyof FiltersState)[])
     .filter(key => filters[key] !== DEFAULT_FILTERS[key]).length;
 
   return (

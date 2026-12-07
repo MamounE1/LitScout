@@ -2,14 +2,18 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { useFavorites } from "../context/FavoritesContext";
-import { normalizeBook, SEARCH_FIELDS } from "../utils/openLibrary";
+import { normalizeBook, SEARCH_FIELDS, type Book, type OpenLibraryDoc } from "../utils/openLibrary";
 import Header from "../Components/Header/Header";
 import "./BookDetailsPage.css";
 
+interface WorkData {
+    description?: string | { value?: string };
+}
+
 export default function BookDetailsPage() {
     const { isFavorite, toggleFavorite } = useFavorites();
-    const { id } = useParams();
-    const [book, setBook] = useState(null);
+    const { id } = useParams<{ id: string }>();
+    const [book, setBook] = useState<Book | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -19,8 +23,8 @@ export default function BookDetailsPage() {
             fields: SEARCH_FIELDS
         });
         Promise.all([
-            fetch(`https://openlibrary.org/search.json?${searchParams.toString()}`).then(res => res.json()),
-            fetch(`https://openlibrary.org/works/${id}.json`).then(res => res.json())
+            fetch(`https://openlibrary.org/search.json?${searchParams.toString()}`).then(res => res.json() as Promise<{ docs?: OpenLibraryDoc[] }>),
+            fetch(`https://openlibrary.org/works/${id}.json`).then(res => res.json() as Promise<WorkData>)
         ])
             .then(([searchData, workData]) => {
                 const doc = searchData.docs?.[0];
@@ -56,10 +60,10 @@ export default function BookDetailsPage() {
         </div>
     );
 
-    const favorited = isFavorite(book?.id);
+    const favorited = isFavorite(book.id);
 
     // Strip HTML tags from description
-    const stripHtml = (html) => {
+    const stripHtml = (html: string | undefined): string => {
         if (!html) return '';
         const tmp = document.createElement('div');
         tmp.innerHTML = html;
@@ -82,7 +86,7 @@ export default function BookDetailsPage() {
                             />
                         )}
                     </div>
-                    
+
                     <div className="bookInfoSection">
                         <div className="bookHeader">
                             <div>

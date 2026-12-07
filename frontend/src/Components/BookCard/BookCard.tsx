@@ -2,8 +2,15 @@ import "./BookCard.css"
 import { Link, useNavigate } from "react-router-dom";
 import { Heart } from "lucide-react"
 import { useAuth } from "../../context/AuthContext";
+import type { Book } from "../../utils/openLibrary";
 
-export default function BookCard({book, isFavorite, toggleFavorite}){
+interface BookCardProps {
+    book: Book;
+    isFavorite: boolean;
+    toggleFavorite: (book: Book) => void;
+}
+
+export default function BookCard({book, isFavorite, toggleFavorite}: BookCardProps){
     const { user } = useAuth();
     const navigate = useNavigate();
 
@@ -38,7 +45,7 @@ export default function BookCard({book, isFavorite, toggleFavorite}){
                 <div>
                     {book.volumeInfo.authors?.map((author, index) => (
                         <span key={index}>
-                            {author}{index + 1 < book.volumeInfo.authors.length ? ", " : ""}
+                            {author}{index + 1 < (book.volumeInfo.authors?.length ?? 0) ? ", " : ""}
                         </span>
                     ))}
                 </div>

@@ -6,7 +6,7 @@ import { Moon, Sun, Heart, LogOut } from "lucide-react";
 import "./Header.css"
 import LitScoutLogo from "../../images/LitScoutLogo.svg";
 
-function getInitials(name) {
+function getInitials(name: string | undefined): string {
     if (!name) return "?";
     const parts = name.trim().split(/\s+/);
     if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
@@ -18,7 +18,7 @@ export default function Header(){
     const { user, logout, loading } = useAuth();
     const navigate = useNavigate();
     const [dropdownOpen, setDropdownOpen] = useState(false);
-    const menuRef = useRef(null);
+    const menuRef = useRef<HTMLDivElement | null>(null);
 
     function handleLogoClick() {
         navigate('/');
@@ -35,12 +35,12 @@ export default function Header(){
     useEffect(() => {
         if (!dropdownOpen) return;
 
-        function handleClickOutside(e) {
-            if (menuRef.current && !menuRef.current.contains(e.target)) {
+        function handleClickOutside(e: MouseEvent) {
+            if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
                 setDropdownOpen(false);
             }
         }
-        function handleEscape(e) {
+        function handleEscape(e: KeyboardEvent) {
             if (e.key === 'Escape') setDropdownOpen(false);
         }
 

@@ -1,7 +1,13 @@
 import "./SearchBar.css"
 import { Search } from "lucide-react"
 
-export default function SearchBar({text, setText, onSearch}){
+interface SearchBarProps {
+    text: string;
+    setText: (text: string) => void;
+    onSearch: () => void;
+}
+
+export default function SearchBar({text, setText, onSearch}: SearchBarProps){
     return (
         <div className="searchContainer">
             <div className="inputWrapper">

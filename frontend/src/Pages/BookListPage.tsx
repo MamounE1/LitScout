@@ -1,18 +1,18 @@
 import { useState, useEffect, useRef } from "react"
 import { useFavorites } from "../context/FavoritesContext"
-import { normalizeBook, toOpenLibraryLanguage, SEARCH_FIELDS } from "../utils/openLibrary"
-import Header from "../Components/Header/Header.jsx"
-import SearchBar from "../Components/SearchBar/SearchBar.jsx"
-import BookList from "../Components/BookList/BookList.jsx"
-import Filters from "../Components/Filters/Filters.jsx"
-import { DEFAULT_FILTERS } from "../Components/Filters/defaultFilters"
+import { normalizeBook, toOpenLibraryLanguage, SEARCH_FIELDS, type Book, type OpenLibraryDoc } from "../utils/openLibrary"
+import Header from "../Components/Header/Header"
+import SearchBar from "../Components/SearchBar/SearchBar"
+import BookList from "../Components/BookList/BookList"
+import Filters from "../Components/Filters/Filters"
+import { DEFAULT_FILTERS, type FiltersState } from "../Components/Filters/defaultFilters"
 import "../index.css"
 
 // A hard reload (e.g. the logo click, or the user refreshing the page) should
 // start with a clean search, unlike SPA navigation (e.g. back from a book's
 // detail page), which should keep the cached search results.
 const isHardReload = typeof performance !== 'undefined' &&
-  performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload';
 
 if (isHardReload) {
   sessionStorage.removeItem('searchQuery');
@@ -22,10 +22,10 @@ if (isHardReload) {
 
 export default function BookListPage() {
   const { isFavorite, toggleFavorite } = useFavorites();
-  const loadMoreRef = useRef(null);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [searchQuery, setSearchQuery] = useState(() => sessionStorage.getItem('searchQuery') || "")
   const [text, setText] = useState(() => sessionStorage.getItem('searchQuery') || "")
-  const [books, setBooks] = useState(() => {
+  const [books, setBooks] = useState<Book[]>(() => {
     const cached = sessionStorage.getItem('cachedBooks');
     return cached ? JSON.parse(cached) : [];
   })
@@ -33,7 +33,7 @@ export default function BookListPage() {
     const cached = sessionStorage.getItem('startIndex');
     return cached ? parseInt(cached, 10) : 0;
   });
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [filters, setFilters] = useState<FiltersState>(DEFAULT_FILTERS);
 
   useEffect(() => {
     if (!searchQuery) {
@@ -42,17 +42,17 @@ export default function BookListPage() {
       sessionStorage.removeItem('startIndex');
       return;
     }
-    
+
     // Check if we already have books cached for this query and startIndex
     const cachedQuery = sessionStorage.getItem('searchQuery');
     const cachedBooks = sessionStorage.getItem('cachedBooks');
     const cachedIndex = sessionStorage.getItem('startIndex');
-    
-    if (cachedQuery === searchQuery && cachedBooks && parseInt(cachedIndex, 10) === startIndex) {
+
+    if (cachedQuery === searchQuery && cachedBooks && cachedIndex !== null && parseInt(cachedIndex, 10) === startIndex) {
       // Already have the data cached, no need to fetch
       return;
     }
-    
+
     // Build API URL with filters (Open Library search API)
     let q = searchQuery;
 
@@ -63,8 +63,8 @@ export default function BookListPage() {
 
     const params = new URLSearchParams({
       q,
-      offset: startIndex,
-      limit: 10,
+      offset: String(startIndex),
+      limit: '10',
       fields: SEARCH_FIELDS
     });
 
@@ -80,7 +80,7 @@ export default function BookListPage() {
 
     fetch(`https://openlibrary.org/search.json?${params.toString()}`)
       .then(res => res.json())
-      .then(data => {
+      .then((data: { docs?: OpenLibraryDoc[] }) => {
         const newBooks = (data.docs || []).map(doc => normalizeBook(doc));
         setBooks(prev => {
           const updated = [...prev, ...newBooks];
@@ -106,7 +106,7 @@ export default function BookListPage() {
 
     return () => observer.disconnect()
   }, [searchQuery])
-  
+
   function onSearch(){
     const trimmedText = text.trim();
     setBooks([])
@@ -117,7 +117,7 @@ export default function BookListPage() {
     sessionStorage.removeItem('startIndex');
   }
 
-  function handleFilterChange(filterName, value) {
+  function handleFilterChange(filterName: keyof FiltersState, value: string) {
     setFilters(prev => ({ ...prev, [filterName]: value }));
     setBooks([]);
     setStartIndex(0);
@@ -136,13 +136,13 @@ export default function BookListPage() {
   return (
     <>
       <Header />
-      <SearchBar 
-        text={text} 
-        setText={setText} 
+      <SearchBar
+        text={text}
+        setText={setText}
         onSearch={onSearch}
       />
       {searchQuery && (
-        <Filters 
+        <Filters
           filters={filters}
           onFilterChange={handleFilterChange}
           onClearFilters={handleClearFilters}

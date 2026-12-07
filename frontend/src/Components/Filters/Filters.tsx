@@ -4,7 +4,7 @@ import {
   ACCESS_OPTIONS, DEFAULT_SEARCH, ERAS, LENGTHS, SORT_OPTIONS,
   type SearchMode, type SearchParams,
 } from '../../api/openLibrary';
-import { GENRES, LANGUAGES, languageName } from '../../api/catalog';
+import { GENRES, GENRE_GROUPS, LANGUAGES, languageName } from '../../api/catalog';
 import type { ViewMode } from '../BookCard/BookGrid';
 import './Filters.css';
 
@@ -46,7 +46,8 @@ export default function Filters({ params, onChange, view, onViewChange }: Filter
   if (params.length) chips.push({ key: 'length', label: LENGTHS.find((l) => l.id === params.length)?.label ?? '' });
   if (params.access) chips.push({ key: 'access', label: ACCESS_OPTIONS.find((a) => a.id === params.access)?.label ?? '' });
 
-  const genreOptions = params.genre && !GENRES.includes(params.genre) ? [params.genre, ...GENRES] : GENRES;
+  // A genre that came from a subject tag link isn't in the catalog list; keep it selectable.
+  const customGenre = params.genre && !GENRES.includes(params.genre) ? params.genre : '';
   const sortOptions = params.q ? SORT_OPTIONS : SORT_OPTIONS.filter((o) => o.value !== 'relevance');
   const sortValue = !params.q && params.sort === 'relevance' ? 'popular' : params.sort;
 
@@ -80,7 +81,12 @@ export default function Filters({ params, onChange, view, onViewChange }: Filter
           <span className="fieldLabel">Genre</span>
           <select className="select" value={params.genre} onChange={(e) => onChange({ genre: e.target.value })}>
             <option value="">Any</option>
-            {genreOptions.map((g) => <option key={g} value={g}>{g}</option>)}
+            {customGenre && <option value={customGenre}>{customGenre}</option>}
+            {GENRE_GROUPS.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.genres.map((g) => <option key={g} value={g}>{g}</option>)}
+              </optgroup>
+            ))}
           </select>
         </label>
 

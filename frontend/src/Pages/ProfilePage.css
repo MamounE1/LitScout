@@ -164,8 +164,17 @@
   max-width: 36px;
   min-height: 3px;
   border-radius: 4px 4px 2px 2px;
-  background: var(--accent-gradient);
+  background: var(--accent);
   transition: height 0.3s ease;
+}
+
+/* Your scores use the rating gold; finished-books-per-year uses the "completed" green. */
+.scoreChart .bar {
+  background: var(--star);
+}
+
+.yearChart .bar {
+  background: var(--status-completed);
 }
 
 .barValue,
@@ -268,4 +277,8 @@
   .statTiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.barChart .barEmpty {
+  background: var(--surface-3);
 }

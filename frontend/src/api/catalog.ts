@@ -1,12 +1,26 @@
 // Static catalog data used by filters and the Discover page.
 
-export const GENRES: string[] = [
-  'Fantasy', 'Science Fiction', 'Mystery', 'Thriller', 'Romance', 'Horror',
-  'Historical Fiction', 'Literary Fiction', 'Young Adult', 'Children', 'Graphic Novels', 'Poetry',
-  'Classics', 'Adventure', 'Humor', 'Short Stories', 'Biography', 'Memoir',
-  'History', 'Science', 'Philosophy', 'Psychology', 'Self-Help', 'Business',
-  'Economics', 'Politics', 'Religion', 'Art', 'Music', 'Cooking', 'Travel', 'Health',
+/** Genres grouped the way bookstores shelve them. */
+export const GENRE_GROUPS: { label: string; genres: string[] }[] = [
+  {
+    label: 'Fiction',
+    genres: [
+      'Fantasy', 'Science Fiction', 'Mystery', 'Thriller', 'Romance', 'Horror',
+      'Historical Fiction', 'Literary Fiction', 'Classics', 'Adventure', 'Humor', 'Short Stories',
+    ],
+  },
+  { label: 'Young readers & formats', genres: ['Young Adult', 'Children', 'Graphic Novels', 'Poetry'] },
+  {
+    label: 'Nonfiction',
+    genres: [
+      'Biography', 'Memoir', 'History', 'Science', 'Philosophy', 'Psychology',
+      'Self-Help', 'Business', 'Economics', 'Politics', 'Religion',
+    ],
+  },
+  { label: 'Arts & lifestyle', genres: ['Art', 'Music', 'Cooking', 'Travel', 'Health'] },
 ];
+
+export const GENRES: string[] = GENRE_GROUPS.flatMap((g) => g.genres);
 
 export const LANGUAGES: { code: string; label: string }[] = [
   { code: 'eng', label: 'English' },

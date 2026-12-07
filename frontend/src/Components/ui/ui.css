@@ -136,7 +136,7 @@
 }
 
 .menuItem.danger {
-  color: var(--status-dropped);
+  color: var(--danger);
 }
 
 .menuDivider {

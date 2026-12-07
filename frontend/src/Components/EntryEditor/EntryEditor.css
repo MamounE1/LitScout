@@ -138,7 +138,7 @@
 }
 
 .editorDelete {
-  color: var(--status-dropped);
+  color: var(--danger);
 }
 
 @media (max-width: 480px) {

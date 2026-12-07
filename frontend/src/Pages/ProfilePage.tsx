@@ -138,7 +138,7 @@ export default function ProfilePage() {
               <strong>{stats.finishedThisYear}</strong>
               <span className="muted">of {profile.yearlyGoal} books</span>
             </div>
-            <div className="progressTrack goalTrack"><div className="progressFill" style={{ width: `${goalPct}%` }} /></div>
+            <div className="progressTrack goalTrack"><div className="progressFill progressDone" style={{ width: `${goalPct}%` }} /></div>
             <p className="muted goalHint">
               {stats.finishedThisYear >= profile.yearlyGoal
                 ? 'Goal reached. Nicely done!'
@@ -171,11 +171,11 @@ export default function ProfilePage() {
 
           <section className="panel">
             <div className="panelTitle"><Star size={16} /> Score distribution</div>
-            <div className="barChart">
+            <div className="barChart scoreChart">
               {stats.scoreDist.map((n, i) => (
                 <div key={i} className="barCol" title={`${i + 1}/10: ${n}`}>
                   <span className="barValue">{n || ''}</span>
-                  <div className="bar" style={{ height: `${(n / scoreMax) * 100}%` }} />
+                  <div className={n ? 'bar' : 'bar barEmpty'} style={{ height: `${(n / scoreMax) * 100}%` }} />
                   <span className="barLabel">{i + 1}</span>
                 </div>
               ))}
@@ -185,12 +185,12 @@ export default function ProfilePage() {
           {stats.perYear.length > 0 && (
             <section className="panel">
               <div className="panelTitle">Books finished per year</div>
-              <div className="barChart">
+              <div className="barChart yearChart">
                 {stats.perYear.map(([year, n]) => (
                   <div key={year} className="barCol" title={`${year}: ${n}`}>
                     <span className="barValue">{n}</span>
                     <div className="bar" style={{ height: `${(n / yearMax) * 100}%` }} />
-                    <span className="barLabel">{String(year).slice(2)}’</span>
+                    <span className="barLabel">’{String(year).slice(2)}</span>
                   </div>
                 ))}
               </div>

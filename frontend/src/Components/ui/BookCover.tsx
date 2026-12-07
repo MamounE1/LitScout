@@ -11,11 +11,12 @@ interface BookCoverProps {
   eager?: boolean;
 }
 
-// Deterministic placeholder tint from the title, so cover-less books stay distinguishable.
-function tint(title: string): number {
+// Cover-less books get a muted slate-blue "cloth binding" that varies slightly by title, so neighbours
+// stay distinguishable without introducing colors that could be mistaken for reading status.
+function shade(title: string): { hue: number; light: number } {
   let h = 0;
-  for (let i = 0; i < title.length; i++) h = (h * 31 + title.charCodeAt(i)) % 360;
-  return h;
+  for (let i = 0; i < title.length; i++) h = (h * 31 + title.charCodeAt(i)) >>> 0;
+  return { hue: 200 + (h % 60), light: 30 + ((h >> 8) % 10) };
 }
 
 export default function BookCover({ coverId, title, size = 'M', className = '', eager = false }: BookCoverProps) {
@@ -23,11 +24,11 @@ export default function BookCover({ coverId, title, size = 'M', className = '', 
   const src = coverUrl(coverId, size);
 
   if (!src || failed) {
-    const h = tint(title);
+    const { hue, light } = shade(title);
     return (
       <div
         className={`cover coverPlaceholder ${className}`}
-        style={{ background: `linear-gradient(160deg, hsl(${h} 45% 42%), hsl(${(h + 40) % 360} 50% 28%))` }}
+        style={{ background: `linear-gradient(160deg, hsl(${hue} 22% ${light + 8}%), hsl(${hue + 10} 26% ${light - 8}%))` }}
         role="img"
         aria-label={title}
       >

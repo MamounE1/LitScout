@@ -35,7 +35,7 @@ export default function BookCard({ book, rank, extra }: BookCardProps) {
           )}
           {status && (
             <span className="cardStatus" style={{ ['--status' as string]: status.color }}>
-              <span>{status.label}</span>
+              <span className="cardStatusLabel"><span className="statusDot" style={{ background: status.color }} />{status.label}</span>
               {entry!.status === 'reading' && entry!.totalPages > 0 && <span>{pct}%</span>}
               {entry!.score > 0 && entry!.status !== 'reading' && <span>{entry!.score}/10</span>}
             </span>

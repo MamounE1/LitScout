@@ -7,14 +7,19 @@
   --accent-2: #764ba2;
   --accent-light: #a3b1ff;
   --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --heart: #ef4466;
   --star: #f5b301;
 
-  --status-reading: #22c55e;
-  --status-planning: #3db4f2;
-  --status-completed: #9b6cf2;
-  --status-paused: #f59e0b;
-  --status-dropped: #ef4444;
+  /*
+   * Color has one job per meaning, and nothing else borrows it:
+   *   accent (indigo/violet)  brand, links, focus, selection
+   *   star (gold)             ratings and scores
+   *   heart (pink)            favorites
+   *   danger (red)            destructive actions
+   *   status-*                reading status, read like a traffic light:
+   *     planning = not started (slate), reading = in progress (blue),
+   *     completed = done (green), paused = on hold (amber), dropped = stopped (red)
+   * Status is always shown with its label too, never by color alone.
+   */
 
   --radius-sm: 4px;
   --radius: 8px;
@@ -45,6 +50,14 @@
   --skeleton-shine: #f1f4f8;
   --header-bg: rgba(255, 255, 255, 0.86);
   --accent-text: #5867dd;
+
+  --heart: #db2777;
+  --danger: #dc2626;
+  --status-planning: #64748b;
+  --status-reading: #2563eb;
+  --status-completed: #16a34a;
+  --status-paused: #d97706;
+  --status-dropped: #dc2626;
 }
 
 :root[data-theme='dark'] {
@@ -66,6 +79,14 @@
   --skeleton-shine: #22324a;
   --header-bg: rgba(21, 31, 46, 0.88);
   --accent-text: #a3b1ff;
+
+  --heart: #f472b6;
+  --danger: #f87171;
+  --status-planning: #94a3b8;
+  --status-reading: #60a5fa;
+  --status-completed: #4ade80;
+  --status-paused: #fbbf24;
+  --status-dropped: #f87171;
 }
 
 *,
@@ -272,13 +293,14 @@ p {
 
 .btnDanger {
   background: transparent;
-  border-color: var(--status-dropped);
-  color: var(--status-dropped);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .btnDanger:hover:not(:disabled) {
-  background: var(--status-dropped);
-  color: #fff;
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--bg);
 }
 
 .btnSm {
@@ -523,10 +545,11 @@ button.chip:hover {
   overflow: hidden;
 }
 
+/* Reading progress uses the "reading" blue; finished goals use the "completed" green. */
 .progressFill {
   height: 100%;
   border-radius: inherit;
-  background: var(--accent-gradient);
+  background: var(--status-reading);
   transition: width 0.3s ease;
 }
 
@@ -551,4 +574,8 @@ button.chip:hover {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.progressFill.progressDone {
+  background: var(--status-completed);
 }

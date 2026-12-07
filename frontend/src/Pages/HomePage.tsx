@@ -1,8 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Search } from 'lucide-react';
+import {
+  Activity, Backpack, Brain, Briefcase, Castle, ChefHat, Compass, Feather, FlaskConical, Flower2, Ghost,
+  Hourglass, Landmark, Laugh, Lightbulb, Music, NotebookPen, Palette, PanelsTopLeft, PenLine, Plane, Rocket,
+  ScrollText, Search, Sprout, Sun, ToyBrick, TrendingUp, UserRound, Vote, WandSparkles, Zap, type LucideIcon,
+} from 'lucide-react';
 import { DEFAULT_SEARCH, getTrending, searchBooks, type SearchParams } from '../api/openLibrary';
-import { GENRES, SPOTLIGHT_GENRES } from '../api/catalog';
+import { GENRE_GROUPS, SPOTLIGHT_GENRES } from '../api/catalog';
 import { useLibrary } from '../store/library';
 import BookRail from '../Components/BookRail/BookRail';
 import BookGrid from '../Components/BookCard/BookGrid';
@@ -16,6 +20,17 @@ function browseLink(p: Partial<SearchParams>): string {
 }
 
 const thisYear = new Date().getFullYear();
+
+// Genres are told apart by icon, not color: color is reserved for reading status.
+const GENRE_ICONS: Record<string, LucideIcon> = {
+  Fantasy: WandSparkles, 'Science Fiction': Rocket, Mystery: Search, Thriller: Zap, Romance: Flower2,
+  Horror: Ghost, 'Historical Fiction': Castle, 'Literary Fiction': Feather, Classics: Landmark,
+  Adventure: Compass, Humor: Laugh, 'Short Stories': ScrollText, 'Young Adult': Backpack, Children: ToyBrick,
+  'Graphic Novels': PanelsTopLeft, Poetry: PenLine, Biography: UserRound, Memoir: NotebookPen,
+  History: Hourglass, Science: FlaskConical, Philosophy: Lightbulb, Psychology: Brain, 'Self-Help': Sprout,
+  Business: Briefcase, Economics: TrendingUp, Politics: Vote, Religion: Sun, Art: Palette, Music,
+  Cooking: ChefHat, Travel: Plane, Health: Activity,
+};
 
 const SUGGESTIONS = ['Project Hail Mary', 'Ursula K. Le Guin', 'Stoicism', 'The Name of the Wind', 'Agatha Christie'];
 
@@ -124,14 +139,22 @@ export default function HomePage() {
             <h2 className="sectionTitle">Explore genres</h2>
             <Link to="/browse" className="sectionLink">Browse everything</Link>
           </div>
-          <div className="genreGrid">
-            {GENRES.map((g, i) => (
-              <Link key={g} to={browseLink({ genre: g, sort: 'popular' })} className="genreTile" style={{ ['--hue' as string]: (i * 37) % 360 }}>
-                <span>{g}</span>
-                <ArrowRight size={16} />
-              </Link>
-            ))}
-          </div>
+          {GENRE_GROUPS.map((group) => (
+            <div key={group.label} className="genreGroup">
+              <h3 className="genreGroupTitle">{group.label}</h3>
+              <div className="genreGrid">
+                {group.genres.map((g) => {
+                  const Icon = GENRE_ICONS[g] ?? Feather;
+                  return (
+                    <Link key={g} to={browseLink({ genre: g, sort: 'popular' })} className="genreTile">
+                      <Icon size={18} aria-hidden="true" />
+                      <span>{g}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </section>
       </div>
     </>

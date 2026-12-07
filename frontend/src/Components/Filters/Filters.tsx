@@ -1,86 +1,167 @@
-import { SlidersHorizontal } from "lucide-react";
-import { DEFAULT_FILTERS, type FiltersState } from "./defaultFilters";
-import "./Filters.css";
+import { useState, type FormEvent } from 'react';
+import { LayoutGrid, List, Search, SlidersHorizontal, X } from 'lucide-react';
+import {
+  ACCESS_OPTIONS, DEFAULT_SEARCH, ERAS, LENGTHS, SORT_OPTIONS,
+  type SearchMode, type SearchParams,
+} from '../../api/openLibrary';
+import { GENRES, LANGUAGES, languageName } from '../../api/catalog';
+import type { ViewMode } from '../BookCard/BookGrid';
+import './Filters.css';
 
 interface FiltersProps {
-  filters: FiltersState;
-  onFilterChange: (filterName: keyof FiltersState, value: string) => void;
-  onClearFilters: () => void;
+  params: SearchParams;
+  onChange: (changes: Partial<SearchParams>) => void;
+  view: ViewMode;
+  onViewChange: (view: ViewMode) => void;
 }
 
-export default function Filters({ filters, onFilterChange, onClearFilters }: FiltersProps) {
-  const activeFiltersCount = (Object.keys(DEFAULT_FILTERS) as (keyof FiltersState)[])
-    .filter(key => filters[key] !== DEFAULT_FILTERS[key]).length;
+const MODES: { value: SearchMode; label: string }[] = [
+  { value: 'all', label: 'Everything' },
+  { value: 'title', label: 'Title' },
+  { value: 'author', label: 'Author' },
+  { value: 'subject', label: 'Subject' },
+];
+
+export default function Filters({ params, onChange, view, onViewChange }: FiltersProps) {
+  const [text, setText] = useState(params.q);
+  const [lastQ, setLastQ] = useState(params.q);
+  const [showMore, setShowMore] = useState(Boolean(params.length || params.access));
+
+  // Follow external changes to the query (e.g. header search) without an effect.
+  if (params.q !== lastQ) {
+    setLastQ(params.q);
+    setText(params.q);
+  }
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    onChange({ q: text.trim() });
+  }
+
+  const chips: { key: keyof SearchParams; label: string }[] = [];
+  if (params.q) chips.push({ key: 'q', label: `“${params.q}”` });
+  if (params.genre) chips.push({ key: 'genre', label: params.genre });
+  if (params.lang) chips.push({ key: 'lang', label: languageName(params.lang) });
+  if (params.era) chips.push({ key: 'era', label: ERAS.find((e) => e.id === params.era)?.label ?? params.era });
+  if (params.length) chips.push({ key: 'length', label: LENGTHS.find((l) => l.id === params.length)?.label ?? '' });
+  if (params.access) chips.push({ key: 'access', label: ACCESS_OPTIONS.find((a) => a.id === params.access)?.label ?? '' });
+
+  const genreOptions = params.genre && !GENRES.includes(params.genre) ? [params.genre, ...GENRES] : GENRES;
+  const sortOptions = params.q ? SORT_OPTIONS : SORT_OPTIONS.filter((o) => o.value !== 'relevance');
+  const sortValue = !params.q && params.sort === 'relevance' ? 'popular' : params.sort;
 
   return (
-    <div className="filtersContainer">
-      <div className="filtersCard">
-        <div className="filtersHeader">
-          <h3 className="filtersTitle">
-            <SlidersHorizontal size={20} />
-            Filters
-            {activeFiltersCount > 0 && (
-              <span className="activeFiltersCount">{activeFiltersCount}</span>
-            )}
-          </h3>
-          {activeFiltersCount > 0 && (
-            <button className="clearFiltersBtn" onClick={onClearFilters}>
-              Clear All
+    <div className="filters">
+      <div className="filterBar">
+        <form className="field filterSearch" onSubmit={submit} role="search">
+          <label className="fieldLabel" htmlFor="filterQ">Search</label>
+          <div className="filterSearchBox">
+            <Search size={16} className="filterSearchIcon" />
+            <input
+              id="filterQ"
+              className="input"
+              type="search"
+              value={text}
+              placeholder={params.mode === 'author' ? 'Author name' : 'Title, author, keyword…'}
+              onChange={(e) => setText(e.target.value)}
+            />
+            <select
+              className="filterMode"
+              value={params.mode}
+              onChange={(e) => onChange({ mode: e.target.value as SearchMode })}
+              aria-label="Search in"
+            >
+              {MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+            </select>
+          </div>
+        </form>
+
+        <label className="field">
+          <span className="fieldLabel">Genre</span>
+          <select className="select" value={params.genre} onChange={(e) => onChange({ genre: e.target.value })}>
+            <option value="">Any</option>
+            {genreOptions.map((g) => <option key={g} value={g}>{g}</option>)}
+          </select>
+        </label>
+
+        <label className="field">
+          <span className="fieldLabel">Published</span>
+          <select className="select" value={params.era} onChange={(e) => onChange({ era: e.target.value })}>
+            <option value="">Any time</option>
+            {ERAS.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
+          </select>
+        </label>
+
+        <label className="field">
+          <span className="fieldLabel">Language</span>
+          <select className="select" value={params.lang} onChange={(e) => onChange({ lang: e.target.value })}>
+            <option value="">Any</option>
+            {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+          </select>
+        </label>
+
+        <div className="filterTools">
+          <button
+            className={`iconBtn ${showMore ? 'active' : ''}`}
+            onClick={() => setShowMore((s) => !s)}
+            aria-expanded={showMore}
+            aria-label="More filters"
+            title="More filters"
+          >
+            <SlidersHorizontal size={18} />
+          </button>
+        </div>
+      </div>
+
+      {showMore && (
+        <div className="filterMore">
+          <label className="field">
+            <span className="fieldLabel">Length</span>
+            <select className="select" value={params.length} onChange={(e) => onChange({ length: e.target.value as SearchParams['length'] })}>
+              <option value="">Any length</option>
+              {LENGTHS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span className="fieldLabel">Availability</span>
+            <select className="select" value={params.access} onChange={(e) => onChange({ access: e.target.value as SearchParams['access'] })}>
+              <option value="">Any</option>
+              {ACCESS_OPTIONS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
+
+      <div className="filterSummary">
+        <div className="chipRow">
+          {chips.map((c) => (
+            <button key={c.key} className="chip filterChip" onClick={() => onChange({ [c.key]: DEFAULT_SEARCH[c.key] })}>
+              {c.label} <X size={13} />
+            </button>
+          ))}
+          {chips.length > 1 && (
+            <button className="chip" onClick={() => onChange({ ...DEFAULT_SEARCH, mode: params.mode, sort: params.sort })}>
+              Clear all
             </button>
           )}
         </div>
-
-        <div className="filtersGrid">
-          <div className="filterGroup">
-            <label className="filterLabel">Category</label>
-            <select
-              className="filterSelect"
-              value={filters.category}
-              onChange={(e) => onFilterChange('category', e.target.value)}
-            >
-              <option value="all">All Categories</option>
-              <option value="fiction">Fiction</option>
-              <option value="nonfiction">Non-Fiction</option>
-              <option value="science">Science</option>
-              <option value="history">History</option>
-              <option value="biography">Biography</option>
-              <option value="fantasy">Fantasy</option>
-              <option value="mystery">Mystery</option>
-              <option value="romance">Romance</option>
-              <option value="thriller">Thriller</option>
-              <option value="self-help">Self-Help</option>
-            </select>
-          </div>
-
-          <div className="filterGroup">
-            <label className="filterLabel">Language</label>
-            <select
-              className="filterSelect"
-              value={filters.language}
-              onChange={(e) => onFilterChange('language', e.target.value)}
-            >
-              <option value="all">All Languages</option>
-              <option value="en">English</option>
-              <option value="es">Spanish</option>
-              <option value="fr">French</option>
-              <option value="de">German</option>
-              <option value="it">Italian</option>
-              <option value="pt">Portuguese</option>
-              <option value="ja">Japanese</option>
-              <option value="zh">Chinese</option>
-            </select>
-          </div>
-
-          <div className="filterGroup">
-            <label className="filterLabel">Sort By</label>
-            <select
-              className="filterSelect"
-              value={filters.sortBy}
-              onChange={(e) => onFilterChange('sortBy', e.target.value)}
-            >
-              <option value="relevance">Relevance</option>
-              <option value="newest">Newest First</option>
-            </select>
+        <div className="filterSort">
+          <label className="srOnly" htmlFor="filterSort">Sort by</label>
+          <select
+            id="filterSort"
+            className="select selectInline"
+            value={sortValue}
+            onChange={(e) => onChange({ sort: e.target.value as SearchParams['sort'] })}
+          >
+            {sortOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+          <div className="viewToggle" role="group" aria-label="View">
+            <button className={`iconBtn ${view === 'grid' ? 'active' : ''}`} onClick={() => onViewChange('grid')} aria-pressed={view === 'grid'} aria-label="Grid view">
+              <LayoutGrid size={18} />
+            </button>
+            <button className={`iconBtn ${view === 'list' ? 'active' : ''}`} onClick={() => onViewChange('list')} aria-pressed={view === 'list'} aria-label="List view">
+              <List size={18} />
+            </button>
           </div>
         </div>
       </div>

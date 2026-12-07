@@ -1,0 +1,148 @@
+.editorBanner {
+  position: relative;
+  height: 120px;
+  background: var(--accent-gradient);
+  overflow: hidden;
+}
+
+.editorBannerBg {
+  position: absolute;
+  inset: -20px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(18px) brightness(0.55) saturate(1.2);
+}
+
+.editorBannerContent {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  height: 100%;
+  padding: 0 1.4rem 1rem;
+}
+
+.editorCover {
+  width: 64px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.editorBannerText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.editorBannerText strong {
+  font-size: 1.05rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editorBannerText span {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editorFav {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+
+.editorFav:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+.editorFav.isFav svg {
+  fill: var(--heart);
+  color: var(--heart);
+}
+
+.editorForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.editorStatusRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 34px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.statusPill:hover {
+  color: var(--text);
+  border-color: var(--pill);
+}
+
+.statusPill.active {
+  border-color: var(--pill);
+  color: var(--text);
+  background: color-mix(in srgb, var(--pill) 16%, var(--surface));
+}
+
+.editorGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
+}
+
+.progressInput {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.progressInput .btn {
+  height: 40px;
+}
+
+.editorProgress {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.editorProgress .progressTrack {
+  flex: 1;
+}
+
+.editorDelete {
+  color: var(--status-dropped);
+}
+
+@media (max-width: 480px) {
+  .editorGrid {
+    grid-template-columns: 1fr;
+  }
+}

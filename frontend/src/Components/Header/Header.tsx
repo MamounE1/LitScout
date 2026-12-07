@@ -1,127 +1,116 @@
-import { Link, useNavigate } from "react-router-dom";
-import { useState, useRef, useEffect } from "react";
-import { useTheme } from "../../context/ThemeContext";
-import { useAuth } from "../../context/AuthContext";
-import { Moon, Sun, Heart, LogOut } from "lucide-react";
-import "./Header.css"
-import LitScoutLogo from "../../images/LitScoutLogo.svg";
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Compass, Home, Library, ListOrdered, Moon, Search, Sun, User } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
+import { useLibrary } from '../../store/library';
+import LitScoutLogo from '../../images/LitScoutLogo.svg';
+import './Header.css';
 
-function getInitials(name: string | undefined): string {
-    if (!name) return "?";
-    const parts = name.trim().split(/\s+/);
-    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
-    return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+const NAV_ITEMS = [
+  { to: '/', label: 'Home', icon: Home, end: true },
+  { to: '/browse', label: 'Browse', icon: Compass, end: false },
+  { to: '/library', label: 'Library', icon: Library, end: false },
+  { to: '/lists', label: 'Lists', icon: ListOrdered, end: false },
+  { to: '/profile', label: 'Profile', icon: User, end: false },
+];
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 }
 
-export default function Header(){
-    const { isDark, toggleTheme } = useTheme();
-    const { user, logout, loading } = useAuth();
-    const navigate = useNavigate();
-    const [dropdownOpen, setDropdownOpen] = useState(false);
-    const menuRef = useRef<HTMLDivElement | null>(null);
+export default function Header() {
+  const { isDark, toggleTheme } = useTheme();
+  const profileName = useLibrary((s) => s.profile.name);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [params] = useSearchParams();
+  const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
-    function handleLogoClick() {
-        navigate('/');
-        window.location.reload();
+  // Mirror the current browse query in the header field.
+  useEffect(() => {
+    setQuery(location.pathname === '/browse' ? params.get('q') ?? '' : '');
+  }, [location.pathname, params]);
+
+  // "/" focuses search from anywhere (except while typing).
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const target = e.target as HTMLElement;
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) && !target.isContentEditable) {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
     }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
-    function handleLogout() {
-        logout();
-        setDropdownOpen(false);
-        navigate('/');
-    }
+  function handleSearch(e: FormEvent) {
+    e.preventDefault();
+    const q = query.trim();
+    const next = new URLSearchParams(location.pathname === '/browse' ? params : undefined);
+    if (q) next.set('q', q);
+    else next.delete('q');
+    navigate(`/browse?${next.toString()}`);
+    inputRef.current?.blur();
+  }
 
-    // Close the dropdown on outside click or Escape.
-    useEffect(() => {
-        if (!dropdownOpen) return;
+  return (
+    <>
+      <header className="siteHeader">
+        <div className="headerInner">
+          <Link to="/" className="headerLogo" aria-label="LitScout home">
+            <img src={LitScoutLogo} alt="LitScout" />
+          </Link>
 
-        function handleClickOutside(e: MouseEvent) {
-            if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-                setDropdownOpen(false);
-            }
-        }
-        function handleEscape(e: KeyboardEvent) {
-            if (e.key === 'Escape') setDropdownOpen(false);
-        }
+          <nav className="headerNav" aria-label="Main">
+            {NAV_ITEMS.slice(0, 4).map(({ to, label, end }) => (
+              <NavLink key={to} to={to} end={end} className={({ isActive }) => `navLink ${isActive ? 'active' : ''}`}>
+                {label}
+              </NavLink>
+            ))}
+          </nav>
 
-        document.addEventListener('mousedown', handleClickOutside);
-        document.addEventListener('keydown', handleEscape);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-            document.removeEventListener('keydown', handleEscape);
-        };
-    }, [dropdownOpen]);
-
-    return (
-        <header>
-            <img
-                className="title"
-                src={LitScoutLogo}
-                alt="LitScout Logo"
-                onClick={handleLogoClick}
-                style={{ cursor: 'pointer' }}
+          <form className="headerSearch" role="search" onSubmit={handleSearch}>
+            <Search size={16} className="headerSearchIcon" />
+            <input
+              ref={inputRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search books, authors…"
+              aria-label="Search books"
             />
-            <div className="headerActions">
-                <Link to="/favorites" className="favoritesLink" aria-label="Favorites">
-                    <Heart size={20} />
-                </Link>
-                <button
-                    className="themeToggle"
-                    onClick={toggleTheme}
-                    aria-label="Toggle theme"
-                >
-                    {isDark ? <Sun size={20} /> : <Moon size={20} />}
-                </button>
+            <kbd className="headerKbd" aria-hidden="true">/</kbd>
+          </form>
 
-                {loading ? (
-                    <div className="avatarSkeleton" aria-hidden="true" />
-                ) : user ? (
-                    <div className="userMenu" ref={menuRef}>
-                        <button
-                            className="avatarBtn"
-                            onClick={() => setDropdownOpen((open) => !open)}
-                            aria-label="Account menu"
-                            aria-haspopup="true"
-                            aria-expanded={dropdownOpen}
-                        >
-                            {getInitials(user.name)}
-                        </button>
-                        {dropdownOpen && (
-                            <div className="dropdown" role="menu">
-                                <div className="dropdownHeader">
-                                    <span className="dropdownName">{user.name}</span>
-                                    <span className="dropdownEmail">{user.email}</span>
-                                </div>
-                                <div className="dropdownDivider" />
-                                <Link
-                                    to="/favorites"
-                                    className="dropdownItem"
-                                    role="menuitem"
-                                    onClick={() => setDropdownOpen(false)}
-                                >
-                                    <Heart size={16} />
-                                    Favorites
-                                </Link>
-                                <div className="dropdownDivider" />
-                                <button
-                                    className="dropdownItem logoutBtn"
-                                    role="menuitem"
-                                    onClick={handleLogout}
-                                >
-                                    <LogOut size={16} />
-                                    Log out
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                ) : (
-                    // Sign-in is disabled until Firebase auth is configured.
-                    // To re-enable, wrap the button in <Link to="/login"> and drop `disabled`.
-                    <button className="signInBtn" disabled title="Sign in is temporarily unavailable">
-                        Sign In
-                    </button>
-                )}
-            </div>
-        </header>
-    )
+          <div className="headerActions">
+            <button className="iconBtn" onClick={toggleTheme} aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}>
+              {isDark ? <Sun size={19} /> : <Moon size={19} />}
+            </button>
+            <NavLink to="/profile" className="headerAvatar" aria-label="Your profile" title={profileName}>
+              {getInitials(profileName)}
+            </NavLink>
+            {/* Accounts are disabled while the app runs local-only (see README).
+                To re-enable, wrap in <Link to="/login"> and drop `disabled`. */}
+            <button className="btn btnPrimary btnSm signInBtn" disabled title="Accounts are coming soon. Your data is saved on this device.">
+              Sign In
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <nav className="mobileNav" aria-label="Main">
+        {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+          <NavLink key={to} to={to} end={end} className={({ isActive }) => `mobileNavLink ${isActive ? 'active' : ''}`}>
+            <Icon size={20} />
+            <span>{label}</span>
+          </NavLink>
+        ))}
+      </nav>
+    </>
+  );
 }

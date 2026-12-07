@@ -1,0 +1,81 @@
+.pickerBook {
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pickerEmpty {
+  margin-bottom: 1rem;
+}
+
+.pickerList {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.pickerList li + li {
+  border-top: 1px solid var(--border);
+}
+
+.pickerItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.pickerItem:hover {
+  background: var(--surface-2);
+}
+
+.pickerBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.pickerItem.checked .pickerBox {
+  background: var(--accent-gradient);
+  border-color: transparent;
+}
+
+.pickerName {
+  flex: 1;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pickerCount {
+  font-size: 0.8rem;
+}
+
+.pickerNew {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pickerNew .btn {
+  height: 40px;
+}

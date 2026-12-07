@@ -1,0 +1,271 @@
+.profileHeader {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.profileAvatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-gradient);
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.profileHeaderText {
+  flex: 1;
+  min-width: 0;
+}
+
+.statTiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.statTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  text-align: center;
+  padding: 1.1rem 0.75rem;
+}
+
+.statTile strong {
+  font-size: 1.6rem;
+  font-weight: 800;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.statTile span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.profileGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.profileCol {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.panelTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-2);
+  margin-bottom: 1rem;
+}
+
+.panelTitleRow {
+  justify-content: space-between;
+}
+
+.panelTitleRow span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.goalNumbers {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.goalNumbers strong {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.goalTrack {
+  height: 10px;
+  margin-top: 0.9rem;
+}
+
+.goalHint {
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+}
+
+.statusBar {
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+}
+
+.statusLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+  margin-top: 1rem;
+  font-size: 0.82rem;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-2);
+}
+
+.legendItem strong {
+  color: var(--text);
+}
+
+.barChart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.45rem;
+  height: 150px;
+}
+
+.barCol {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.bar {
+  width: 100%;
+  max-width: 36px;
+  min-height: 3px;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--accent-gradient);
+  transition: height 0.3s ease;
+}
+
+.barValue,
+.barLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-3);
+}
+
+.favStrip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.authorRank {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.authorRank li {
+  padding-left: 0.25rem;
+}
+
+.authorRank li a {
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+
+.authorRank li span {
+  font-size: 0.8rem;
+}
+
+.activityFeed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.activityItem {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.activityCover {
+  width: 36px;
+  flex-shrink: 0;
+}
+
+.activityIcon {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-3);
+}
+
+.activityText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.activityText a {
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.activityText .muted {
+  font-size: 0.75rem;
+}
+
+.dataHint {
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.dataButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 860px) {
+  .profileGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .statTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,71 @@
+.authorHeader {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 2rem;
+  padding: 1.75rem;
+}
+
+.authorPhoto {
+  width: 180px;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: var(--skeleton);
+}
+
+.authorInitials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-gradient);
+  color: #fff;
+  font-size: 3rem;
+  font-weight: 800;
+}
+
+.authorLife {
+  margin-top: 0.25rem;
+  font-weight: 600;
+}
+
+.authorBio {
+  margin-top: 1rem;
+  color: var(--text-2);
+  line-height: 1.7;
+  max-width: 820px;
+}
+
+.authorBio p + p {
+  margin-top: 0.75rem;
+}
+
+.authorBio.clamped {
+  max-height: 10.5em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.authorLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.viewToggle .btn.active {
+  color: var(--accent-text);
+  background: var(--surface);
+}
+
+@media (max-width: 620px) {
+  .authorHeader {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 1.25rem;
+  }
+
+  .authorPhoto {
+    width: 120px;
+  }
+}

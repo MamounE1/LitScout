@@ -1,103 +1,385 @@
-.bookContainer{
-    display: flex;
-    flex-direction: column;
-    padding: 1.5rem;
-    background: var(--card-bg);
-    box-shadow: 0 4px 20px var(--shadow);
-    border-radius: 16px;
-    font-family: 'Inter', sans-serif;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
+/* ----- Grid ----- */
+
+.bookGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1.75rem 1.25rem;
 }
 
-.bookContainer:hover{
-    transform: translateY(-8px);
-    box-shadow: 0 12px 40px var(--shadow-hover);
+/* Discover rails: one row of six on desktop. */
+.bookGridCompact {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-.heartIcon{
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    cursor: pointer;
-    z-index: 10;
-    transition: all 0.2s ease;
-    background: var(--card-bg);
-    border-radius: 50%;
-    padding: 0.5rem;
-    box-shadow: 0 2px 8px var(--shadow);
+@media (max-width: 1060px) {
+  .bookGridCompact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bookGridCompact > :nth-child(n + 5) { display: none; }
 }
 
-.heartIcon:hover{
-    transform: scale(1.15);
+@media (max-width: 720px) {
+  .bookGrid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 1.25rem 0.8rem; }
+  .bookGridCompact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bookGridCompact > :nth-child(n + 4) { display: none; }
 }
 
-.imageWrapper {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 1rem;
-    overflow: hidden;
-    border-radius: 8px;
+/* ----- Card ----- */
+
+.bookCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.imgStyle{
-    width: 100%;
-    height: 280px;
-    object-fit: cover;
-    transition: transform 0.3s ease;
+.bookCardMedia {
+  position: relative;
 }
 
-.imgStyle:hover{
-    transform: scale(1.05);
+.bookCardCoverLink {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.imgPlaceholder {
-    width: 100%;
-    height: 280px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 1rem;
-    background: var(--bg-gradient-start);
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    font-weight: 500;
+.bookCardCoverLink .cover {
+  border-radius: 0;
+  transition: transform 0.3s ease;
 }
 
-.infoWrapper {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+.bookCard:hover .bookCardCoverLink {
+  box-shadow: var(--shadow-lg);
 }
 
-.infoWrapper p {
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin: 0;
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+.bookCard:hover .bookCardCoverLink .cover {
+  transform: scale(1.03);
 }
 
-.infoWrapper div {
-    font-size: 0.875rem;
-    color: var(--text-secondary);
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+.cardRank {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-gradient);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.78rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
-.infoWrapper a {
-    transition: color 0.2s ease;
+.cardRating {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(10, 16, 26, 0.72);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
-.infoWrapper a:hover {
-    color: #667eea;
-    text-decoration: none;
+.cardRating svg {
+  color: var(--star);
+  fill: var(--star);
+}
+
+.cardStatus {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding: 5px 8px;
+  background: color-mix(in srgb, var(--status) 88%, black);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* The rating badge moves up when a status bar is shown. */
+.cardStatus ~ .cardRating,
+.cardRating:has(~ .cardStatus) {
+  bottom: 32px;
+}
+
+.cardActions {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.bookCard:hover .cardActions,
+.bookCard:focus-within .cardActions,
+.cardActions:has([aria-expanded='true']) {
+  opacity: 1;
+  transform: none;
+}
+
+/* Keep the heart visible on favorited books. */
+.cardActions.hasFav {
+  opacity: 1;
+  transform: none;
+}
+
+.cardActions.hasFav .menuRoot {
+  visibility: hidden;
+}
+
+.bookCard:hover .cardActions.hasFav .menuRoot,
+.bookCard:focus-within .cardActions.hasFav .menuRoot,
+.cardActions.hasFav:has([aria-expanded='true']) .menuRoot {
+  visibility: visible;
+}
+
+.cardAction {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 16, 26, 0.72);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.cardAction:hover {
+  transform: scale(1.1);
+  background: rgba(10, 16, 26, 0.9);
+}
+
+.cardAction .statusDot {
+  width: 12px;
+  height: 12px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+.cardFav.isFav svg {
+  color: var(--heart);
+  fill: var(--heart);
+}
+
+@media (hover: none) {
+  .cardActions {
+    opacity: 1;
+    transform: none;
+  }
+
+  .cardActions.hasFav .menuRoot {
+    visibility: visible;
+  }
+}
+
+.bookCardTitle {
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bookCardAuthor {
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bookCardAuthor a:hover {
+  color: var(--accent-text);
+}
+
+/* ----- List view ----- */
+
+.bookList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.bookRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.rowRank {
+  width: 2rem;
+  text-align: center;
+  font-weight: 800;
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+.rowCover {
+  width: 48px;
+  flex-shrink: 0;
+}
+
+.rowMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.rowTitle {
+  display: block;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rowSub {
+  font-size: 0.8rem;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rowTags {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  overflow: hidden;
+  flex-wrap: nowrap;
+}
+
+.rowTag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rowMeta {
+  display: grid;
+  grid-template-columns: 3.5rem 3rem 4rem;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-2);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.rowRating {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  font-weight: 700;
+}
+
+.rowRating svg {
+  color: var(--star);
+  fill: var(--star);
+}
+
+.rowMeta > :first-child:last-child {
+  grid-column: 1;
+}
+
+.rowEntry {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  width: 150px;
+  flex-shrink: 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radius);
+  border: 1px dashed transparent;
+  background: none;
+  cursor: pointer;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.rowEntry:hover {
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+
+.rowStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+
+.rowEntryMeta {
+  color: var(--text-3);
+  font-size: 0.75rem;
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex-shrink: 0;
+}
+
+.rowActions .cardAction {
+  background: var(--surface-2);
+  color: var(--text-2);
+  backdrop-filter: none;
+}
+
+.rowActions .cardAction:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.rowFav svg {
+  color: var(--heart);
+  fill: var(--heart);
+}
+
+@media (max-width: 900px) {
+  .rowMeta { display: none; }
+}
+
+@media (max-width: 620px) {
+  .rowEntry { display: none; }
+  .rowTags { display: none; }
+  .bookRow { gap: 0.75rem; padding: 0.55rem 0.65rem; }
 }

@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import Header from '../Components/Header/Header';
 import './AuthPages.css';
 
 export default function RegisterPage() {
@@ -40,7 +39,6 @@ export default function RegisterPage() {
 
   return (
     <>
-      <Header />
       <div className="authContainer">
         <div className="authCard">
           <h2>Create Account</h2>

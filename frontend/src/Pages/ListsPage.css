@@ -1,0 +1,138 @@
+.listGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.listCard {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  min-width: 0;
+}
+
+.listCard:hover {
+  color: inherit;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.listCollage {
+  width: 96px;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.listCollage .cover {
+  border-radius: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.listCollage.n1 {
+  grid-template-columns: 1fr;
+}
+
+.listCollage.n2 > *,
+.listCollage.n3 > :first-child {
+  grid-row: span 2;
+}
+
+.listCollage.n1 .coverPlaceholder span,
+.listCollage.n2 .coverPlaceholder span,
+.listCollage.n3 .coverPlaceholder span,
+.listCollage.n4 .coverPlaceholder span {
+  display: none;
+}
+
+.listCollageEmpty {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+}
+
+.listCardText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.listCardText strong {
+  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listCardText span {
+  font-size: 0.78rem;
+}
+
+.listCardText p {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.listForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.listStarters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.listHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.listItemControls {
+  display: flex;
+  align-items: center;
+}
+
+.listItemControls .iconBtn {
+  width: 32px;
+  height: 32px;
+}
+
+.listItemControlsGrid {
+  justify-content: center;
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.25rem;
+}
